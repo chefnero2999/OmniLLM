@@ -24,6 +24,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
@@ -122,6 +123,14 @@ fun ProjectFilesScreen(
                                 Text("Save", color = OmniPalette.ok, fontWeight = FontWeight.Bold)
                             }
                         } else {
+                            val context = androidx.compose.ui.platform.LocalContext.current
+                            val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+                            IconButton(onClick = {
+                                clipboard.setText(androidx.compose.ui.text.AnnotatedString(openContent))
+                                android.widget.Toast.makeText(context, "Copied file content", android.widget.Toast.LENGTH_SHORT).show()
+                            }) {
+                                Icon(Icons.Filled.ContentCopy, contentDescription = "Copy file", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                             IconButton(onClick = onEdit) {
                                 Icon(Icons.Filled.Edit, contentDescription = "Edit", tint = OmniPalette.info)
                             }

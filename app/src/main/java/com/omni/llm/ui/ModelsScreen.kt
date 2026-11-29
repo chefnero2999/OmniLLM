@@ -25,6 +25,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ExpandLess
@@ -297,6 +299,7 @@ fun ModelsScreen(
     }
 
     if (urlDialog) {
+        val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
         AlertDialog(
             onDismissRequest = { urlDialog = false },
             title = { Text("Download GGUF by URL") },
@@ -312,10 +315,27 @@ fun ModelsScreen(
                         onValueChange = { urlDraft = it },
                         singleLine = true,
                         label = { Text("https://…/model.gguf") },
+                        modifier = Modifier.fillMaxWidth(),
+                        trailingIcon = {
+                            if (urlDraft.isNotBlank()) {
+                                IconButton(onClick = { urlDraft = "" }) {
+                                    Icon(Icons.Filled.Clear, contentDescription = "Clear input", modifier = Modifier.size(18.dp))
+                                }
+                            } else {
+                                IconButton(onClick = {
+                                    val clipText = clipboardManager.getText()?.text?.trim()
+                                    if (!clipText.isNullOrEmpty()) {
+                                        urlDraft = clipText
+                                    }
+                                }) {
+                                    Icon(Icons.Filled.ContentPaste, contentDescription = "Paste from clipboard", modifier = Modifier.size(18.dp))
+                                }
+                            }
+                        },
                     )
                 }
             },
-            confirmButton = { TextButton(onClick = { onDownloadUrl(urlDraft); urlDialog = false }) { Text("Download") } },
+            confirmButton = { TextButton(onClick = { onDownloadUrl(urlDraft.trim()); urlDialog = false }, enabled = urlDraft.isNotBlank()) { Text("Download") } },
             dismissButton = { TextButton(onClick = { urlDialog = false }) { Text("Cancel") } },
         )
     }

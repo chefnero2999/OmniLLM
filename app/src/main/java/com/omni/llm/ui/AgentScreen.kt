@@ -31,7 +31,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.PlayArrow
@@ -110,6 +112,7 @@ fun AgentScreen(
     onDismissDelete: () -> Unit,
     onConfirmDelete: (String) -> Unit,
     onExport: () -> Unit,
+    onNewProject: () -> Unit = {},
     onDeleteAll: () -> Unit = {},
 ) {
     // 0 = activity, 1 = preview, 2 = images
@@ -204,6 +207,13 @@ fun AgentScreen(
                     )
                 }
                 state.activeSlug?.let { slug ->
+                    QuickModePill(
+                        label = "+ New",
+                        active = false,
+                        tint = MaterialTheme.colorScheme.primary,
+                        onClick = onNewProject,
+                    )
+                    Spacer(Modifier.width(6.dp))
                     QuickModePill(
                         label = "📂 Files",
                         active = false,
@@ -416,18 +426,20 @@ private fun ActivityPane(state: AgentViewModel.UiState) {
         return
     }
     val listState = rememberLazyListState()
+    val context = LocalContext.current
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     LaunchedEffect(state.log.size) {
         if (state.log.isNotEmpty()) listState.animateScrollToItem(state.log.lastIndex)
     }
     Column(Modifier.fillMaxSize()) {
-        if (state.running) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            if (state.running) {
                 Text(
                     "Working...",
                     style = MaterialTheme.typography.labelSmall,
@@ -439,28 +451,58 @@ private fun ActivityPane(state: AgentViewModel.UiState) {
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            } else {
+                Text(
+                    "Build Log (${state.log.size} entries)",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(
+                    Modifier.clickable {
+                        val fullLog = state.log.joinToString("\n") { it.text }
+                        clipboard.setText(androidx.compose.ui.text.AnnotatedString(fullLog))
+                        android.widget.Toast.makeText(context, "Log copied to clipboard", android.widget.Toast.LENGTH_SHORT).show()
+                    },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Filled.ContentCopy,
+                        contentDescription = "Copy Log",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(13.dp),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        "Copy Log",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = 10.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
-        LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
-        items(state.log) { line ->
-            val colour = when (line.kind) {
-                AgentViewModel.Line.Kind.THOUGHT -> MaterialTheme.colorScheme.onSurfaceVariant
-                AgentViewModel.Line.Kind.ACTION -> OmniPalette.info
-                AgentViewModel.Line.Kind.ERROR -> OmniPalette.danger
-                AgentViewModel.Line.Kind.DONE -> OmniPalette.ok
-                AgentViewModel.Line.Kind.WAIT -> OmniPalette.warn
+        SelectionContainer {
+            LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+                items(state.log) { line ->
+                    val colour = when (line.kind) {
+                        AgentViewModel.Line.Kind.THOUGHT -> MaterialTheme.colorScheme.onSurfaceVariant
+                        AgentViewModel.Line.Kind.ACTION -> OmniPalette.info
+                        AgentViewModel.Line.Kind.ERROR -> OmniPalette.danger
+                        AgentViewModel.Line.Kind.DONE -> OmniPalette.ok
+                        AgentViewModel.Line.Kind.WAIT -> OmniPalette.warn
+                    }
+                    Text(
+                        line.text,
+                        color = colour,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 11.sp,
+                        lineHeight = 15.sp,
+                        modifier = Modifier.padding(vertical = 2.dp),
+                    )
+                }
             }
-            Text(
-                line.text,
-                color = colour,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
-                lineHeight = 15.sp,
-                modifier = Modifier.padding(vertical = 2.dp),
-            )
         }
     }
-}
 }
 
 /**

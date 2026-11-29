@@ -227,11 +227,17 @@ private fun OmniShell(
                     onDismissDelete = agentVm::dismissDelete,
                     onConfirmDelete = agentVm::confirmDelete,
                     onExport = {
-                        ProjectExport.share(
-                            ctx,
-                            java.io.File(ctx.filesDir, "projects/${agentState.filesSlug}"),
-                        )
+                        val targetSlug = agentState.filesSlug ?: agentState.activeSlug
+                        if (targetSlug != null) {
+                            ProjectExport.share(
+                                ctx,
+                                java.io.File(ctx.filesDir, "projects/$targetSlug"),
+                            )
+                        } else {
+                            android.widget.Toast.makeText(ctx, "No active project to export", android.widget.Toast.LENGTH_SHORT).show()
+                        }
                     },
+                    onNewProject = agentVm::newProject,
                     onDeleteAll = agentVm::deleteAllProjects,
                 )
                 2 -> ModelsScreen(

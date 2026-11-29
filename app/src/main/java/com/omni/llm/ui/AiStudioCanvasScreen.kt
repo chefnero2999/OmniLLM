@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
@@ -270,13 +271,15 @@ fun AiStudioCanvasScreen(
                         }
                     }
                     Spacer(Modifier.height(8.dp))
-                    Text(
-                        state.studioOutput.ifBlank { "Waiting for tokens..." },
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 12.sp,
-                        color = Color(0xFFE2E8F0),
-                        lineHeight = 17.sp,
-                    )
+                    SelectionContainer {
+                        Text(
+                            state.studioOutput.ifBlank { "Waiting for tokens..." },
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 12.sp,
+                            color = Color(0xFFE2E8F0),
+                            lineHeight = 17.sp,
+                        )
+                    }
                 }
             }
         }

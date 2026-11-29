@@ -74,10 +74,23 @@ private data class ChangelogEntry(
 
 private val BUILD_CHANGELOGS = listOf(
     ChangelogEntry(
+        version = "v3.3.1",
+        title = "POSIX Zip Export, Resilient Agent Checkpoints & UX Polish",
+        date = "2026-11-29",
+        badge = "LATEST",
+        notes = listOf(
+            "Standardized Project ZIP archives to POSIX-compliant paths with buffered I/O streams and validation.",
+            "Added + New Project pill in Forge Workbench and fixed checkpoint resumption without re-typing prompt.",
+            "Added full SelectionContainer text selection across Arena Duel, AI Studio, and Forge activity logs.",
+            "Added 1-tap Copy Log in Forge and 1-tap Copy File in the project file inspector.",
+            "Added 1-tap Clipboard Paste & Clear in Vault GGUF URL dialog with automatic whitespace trimming.",
+        ),
+    ),
+    ChangelogEntry(
         version = "v3.3.0",
         title = "Self-Healing Forge, Quick New Chat & Release Optimization",
         date = "2026-11-28",
-        badge = "LATEST",
+        badge = "PREVIOUS",
         notes = listOf(
             "Added 1-tap Self-Healing Console Auto-Fix in Forge Simulator when JS runtime errors occur.",
             "Added Quick '+ New' Workspace thread reset pill and cleaner Compose deprecation-free builds.",
@@ -88,7 +101,7 @@ private val BUILD_CHANGELOGS = listOf(
         version = "v3.2",
         title = "Unified Obsidian/Frost V3, 200K Window & Core Customization",
         date = "2026-11-26",
-        badge = "LATEST",
+        badge = "PREVIOUS",
         notes = listOf(
             "Carried the V3 Telemetry Capsule & Timeline aesthetic cleanly across Vault (Models), Forge (Build), and Core (Settings).",
             "Fixed Light Mode contrast across all surfaces + added live Accent Color & Typography Font Pickers.",

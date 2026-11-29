@@ -322,21 +322,21 @@ class AgentViewModel(app: Application) : AndroidViewModel(app) {
         val s = _state.value
         if (s.running) return
         val prompt = s.prompt.trim()
-        if (prompt.isEmpty()) {
+        if (prompt.isEmpty() && !resume) {
             _state.value = s.copy(banner = "Describe what to build first — one sentence is enough.")
             return
         }
-        val slug = slugFor(prompt)
+        val slug = if (resume && !s.activeSlug.isNullOrBlank()) s.activeSlug else slugFor(prompt)
+        val initialLog = if (resume) s.log else emptyList()
         _state.value = s.copy(
             running = true,
-            log = emptyList(),
+            log = initialLog,
             activeSlug = slug,
             activeStack = s.stack,
-            fileCount = 0,
             banner = null,
-            previewPath = null,
+            previewPath = if (resume) s.previewPath else null,
         )
-        append(Line("Building with ${s.stack.label.lowercase()}: $prompt", Line.Kind.THOUGHT))
+        append(Line("${if (resume) "Resuming" else "Building"} with ${s.stack.label.lowercase()}: ${prompt.ifBlank { slug }}", Line.Kind.THOUGHT))
 
         job = viewModelScope.launch {
             val outcome = engine.run(
@@ -426,6 +426,19 @@ class AgentViewModel(app: Application) : AndroidViewModel(app) {
             log = emptyList(),
         )
         append(Line("Opened $slug (${countFiles(dir)} files)", Line.Kind.ACTION))
+    }
+
+    /** Reset the active project workspace to start fresh on a new prompt. */
+    fun newProject() {
+        if (_state.value.running) return
+        _state.value = _state.value.copy(
+            activeSlug = null,
+            prompt = "",
+            previewPath = null,
+            fileCount = 0,
+            log = emptyList(),
+            banner = null,
+        )
     }
 
     fun deleteProject(slug: String) {

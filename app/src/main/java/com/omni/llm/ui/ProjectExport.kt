@@ -14,14 +14,19 @@ import java.io.File
 object ProjectExport {
 
     fun share(context: Context, dir: File) {
+        if (!dir.exists() || !dir.isDirectory) {
+            android.widget.Toast.makeText(context, "No project files to export", android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
         runCatching {
             val zip = File(context.cacheDir, "${dir.name}.zip")
-            java.util.zip.ZipOutputStream(zip.outputStream()).use { out ->
+            java.util.zip.ZipOutputStream(zip.outputStream().buffered()).use { out ->
                 dir.walkTopDown()
                     .filter { it.isFile && !it.name.startsWith(".") }
                     .forEach { f ->
-                        out.putNextEntry(java.util.zip.ZipEntry(f.relativeTo(dir).path))
-                        f.inputStream().use { it.copyTo(out) }
+                        val entryName = f.relativeTo(dir).path.replace('\\', '/')
+                        out.putNextEntry(java.util.zip.ZipEntry(entryName))
+                        f.inputStream().buffered().use { it.copyTo(out) }
                         out.closeEntry()
                     }
             }
@@ -34,6 +39,8 @@ object ProjectExport {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             context.startActivity(Intent.createChooser(intent, "Export project"))
+        }.onFailure { err ->
+            android.widget.Toast.makeText(context, "Export failed: ${err.localizedMessage ?: "Unknown error"}", android.widget.Toast.LENGTH_SHORT).show()
         }
     }
 }
