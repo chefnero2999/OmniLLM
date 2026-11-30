@@ -550,7 +550,7 @@ fun ChatScreen(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
                                         )
                                     },
-                                    maxLines = 5,
+                                    maxLines = 8,
                                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Default),
                                     colors = OutlinedTextFieldDefaults.colors(
                                         focusedBorderColor = Color.Transparent,

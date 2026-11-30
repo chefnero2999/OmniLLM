@@ -195,6 +195,8 @@ fun SettingsScreen(
     var advanced by remember { mutableStateOf(false) }
     var confirmPanic by remember { mutableStateOf(false) }
     var confirmGpu by remember { mutableStateOf(false) }
+    var confirmResetDefaultsStep by remember { mutableStateOf(0) }
+    var confirmClearAllStep by remember { mutableStateOf(0) }
     var promptEditing by remember { mutableStateOf(false) }
     var promptDraft by remember { mutableStateOf(state.settings.systemPrompt) }
 
@@ -389,8 +391,17 @@ fun SettingsScreen(
                         InfoRow("Thermals", containerThermalLabel(state))
                         InfoRow("GPU (Vulkan)", if (state.gpuAvailable) "Available" else "Not compiled")
                         Spacer(Modifier.height(4.dp))
-                        OutlinedButton(onClick = onApplyDefaults, shape = RoundedCornerShape(10.dp)) {
-                            Text("Reset to device defaults")
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = { confirmResetDefaultsStep = 1 }, shape = RoundedCornerShape(10.dp)) {
+                                Text("Reset to defaults")
+                            }
+                            OutlinedButton(
+                                onClick = { confirmClearAllStep = 1 },
+                                shape = RoundedCornerShape(10.dp),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = OmniPalette.danger)
+                            ) {
+                                Text("Clear all app data")
+                            }
                         }
                     }
 
@@ -635,6 +646,61 @@ fun SettingsScreen(
                 }
             }
         }
+    }
+
+    if (confirmResetDefaultsStep == 1) {
+        AlertDialog(
+            onDismissRequest = { confirmResetDefaultsStep = 0 },
+            title = { Text("Reset to default settings?") },
+            text = { Text("Step 1 of 2: This will reset all your inference, context, and UI preferences back to system defaults. Continue?") },
+            confirmButton = { TextButton(onClick = { confirmResetDefaultsStep = 2 }) { Text("Next") } },
+            dismissButton = { TextButton(onClick = { confirmResetDefaultsStep = 0 }) { Text("Cancel") } },
+        )
+    } else if (confirmResetDefaultsStep == 2) {
+        AlertDialog(
+            onDismissRequest = { confirmResetDefaultsStep = 0 },
+            title = { Text("Final Confirmation") },
+            text = { Text("Step 2 of 2: Are you completely sure you want to revert all settings to defaults?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmResetDefaultsStep = 0
+                    onApplyDefaults()
+                }) { Text("Confirm Reset") }
+            },
+            dismissButton = { TextButton(onClick = { confirmResetDefaultsStep = 0 }) { Text("Cancel") } },
+        )
+    }
+
+    if (confirmClearAllStep == 1) {
+        AlertDialog(
+            onDismissRequest = { confirmClearAllStep = 0 },
+            title = { Text("Clear all app data?") },
+            text = { Text("Step 1 of 2: This will delete all cached settings, reset configurations, and purge diagnostic logs. Downloaded models are preserved.") },
+            confirmButton = {
+                TextButton(
+                    onClick = { confirmClearAllStep = 2 },
+                    colors = ButtonDefaults.textButtonColors(contentColor = OmniPalette.danger)
+                ) { Text("Proceed") }
+            },
+            dismissButton = { TextButton(onClick = { confirmClearAllStep = 0 }) { Text("Cancel") } },
+        )
+    } else if (confirmClearAllStep == 2) {
+        AlertDialog(
+            onDismissRequest = { confirmClearAllStep = 0 },
+            title = { Text("Permanently Clear Data?") },
+            text = { Text("Step 2 of 2: This action cannot be undone. Are you certain you want to clear all app data?") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmClearAllStep = 0
+                        onApplyDefaults()
+                        onClearCrashLog()
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = OmniPalette.danger)
+                ) { Text("Clear All Data") }
+            },
+            dismissButton = { TextButton(onClick = { confirmClearAllStep = 0 }) { Text("Cancel") } },
+        )
     }
 
     if (confirmPanic) {

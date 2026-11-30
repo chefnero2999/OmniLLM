@@ -95,6 +95,7 @@ fun ModelsScreen(
         uri?.let(onImport)
     }
     var urlDialog by remember { mutableStateOf(false) }
+    var modelToDelete by remember { mutableStateOf<com.omni.llm.data.ModelEntry?>(null) }
     var urlDraft by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("all") }
     var searchQuery by remember { mutableStateOf("") }
@@ -291,11 +292,42 @@ fun ModelsScreen(
                         onDownload = { onDownload(item.entry) },
                         onLoad = { onLoad(item.entry) },
                         onUnload = onUnload,
-                        onDelete = { onDelete(item.entry) },
+                        onDelete = { modelToDelete = item.entry },
                     )
                 }
             }
         }
+    }
+
+    if (modelToDelete != null) {
+        val target = modelToDelete!!
+        AlertDialog(
+            onDismissRequest = { modelToDelete = null },
+            title = { Text("Delete Model?") },
+            text = {
+                Text(
+                    "Are you sure you want to delete ${target.name} (${Formatters.bytes(target.fileSizeBytes)}) from your device storage? " +
+                        "This will free up internal storage space.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onDelete(target)
+                        modelToDelete = null
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = OmniPalette.danger)
+                ) {
+                    Text("Delete")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { modelToDelete = null }) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 
     if (urlDialog) {
