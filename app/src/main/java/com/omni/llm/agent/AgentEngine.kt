@@ -484,36 +484,85 @@ class AgentEngine(
         }
 
         /**
-         * The only network the agent can reach. https + the project sandbox, nothing else — no
-         * localhost, no file://, no arbitrary ports, so a captured prompt cannot turn the phone
-         * into a probe for the user's home network.
+         * The only network the agent can reach: strict public HTTPS port 443 + sandbox storage.
+         * Validates all addresses (including DNS resolution) against loopback, RFC1918, link-local,
+         * multicast, any-local, and ULA IPv6. Re-validates up to 3 redirects and streams data
+         * with a hard byte-read cap to prevent memory exhaustion before reading completes.
          */
         private fun fetch(path: String, url: String): String {
             val f = ProjectSandbox.resolve(root, path)
                 ?: return "ERROR: bad path '$path'."
-            if (!url.startsWith("https://")) return "ERROR: url must start with https://"
-            val host = runCatching { java.net.URI(url).host }.getOrNull()
-                ?: return "ERROR: unparseable url '$url'"
-            if (host.isBlank() || host == "localhost" || host.startsWith("127.") ||
-                host.startsWith("10.") || host.startsWith("192.168.") || host.endsWith(".local")
-            ) {
-                return "ERROR: '$host' is a private host; the agent may only fetch public URLs."
-            }
-            return runCatching {
-                val conn = java.net.URL(url).openConnection()
-                conn.connectTimeout = 15_000
-                conn.readTimeout = 20_000
-                conn.setRequestProperty("User-Agent", "OmniLLM/1.0")
-                val bytes = conn.getInputStream().use { input -> input.readBytes() }
-                if (bytes.size > MAX_FETCH_BYTES) {
-                    return "ERROR: that file is ${bytes.size / 1024} KB, over the " +
-                        "${MAX_FETCH_BYTES / 1024} KB limit. Reference it by URL instead."
+
+            var currentUrl = url
+            var redirectsRemaining = 3
+
+            while (true) {
+                val structureCheck = UrlSecurity.validateUrlStructure(currentUrl)
+                if (!structureCheck.isSafe) {
+                    return "ERROR: invalid URL '$currentUrl' (${structureCheck.reason})"
                 }
-                f.parentFile?.mkdirs()
-                f.writeBytes(bytes)
-                onFile(path)
-                "OK: fetched $url -> $path (${bytes.size} bytes)"
-            }.getOrElse { "ERROR: fetch failed: ${it.message}" }
+                val host = structureCheck.uri?.host
+                    ?: return "ERROR: unparseable host in '$currentUrl'"
+
+                val dnsCheck = UrlSecurity.validateResolvedHost(host)
+                if (!dnsCheck.isSafe) {
+                    return "ERROR: security check rejected host '$host' (${dnsCheck.reason})"
+                }
+
+                val conn = runCatching {
+                    (java.net.URI(currentUrl).toURL().openConnection() as java.net.HttpURLConnection).apply {
+                        instanceFollowRedirects = false
+                        connectTimeout = 15_000
+                        readTimeout = 20_000
+                        setRequestProperty("User-Agent", "OmniLLM/1.0")
+                    }
+                }.getOrElse { return "ERROR: connection initialization failed: ${it.message}" }
+
+                try {
+                    val code = conn.responseCode
+                    if (code in 300..399) {
+                        if (redirectsRemaining <= 0) {
+                            return "ERROR: too many redirects (maximum 3 allowed)"
+                        }
+                        val location = conn.getHeaderField("Location")
+                            ?: return "ERROR: redirect status $code with missing Location header"
+                        val nextUri = runCatching { java.net.URI(currentUrl).resolve(location) }.getOrNull()
+                            ?: return "ERROR: unparseable redirect target '$location'"
+                        currentUrl = nextUri.toString()
+                        redirectsRemaining--
+                        continue
+                    }
+
+                    if (code != 200) {
+                        return "ERROR: HTTP $code received from server"
+                    }
+
+                    val out = java.io.ByteArrayOutputStream()
+                    val buffer = ByteArray(8192)
+                    var totalRead = 0
+                    conn.inputStream.use { input ->
+                        while (true) {
+                            val r = input.read(buffer)
+                            if (r == -1) break
+                            totalRead += r
+                            if (totalRead > MAX_FETCH_BYTES) {
+                                return "ERROR: that file is over the ${MAX_FETCH_BYTES / 1024} KB limit. Reference it by URL instead."
+                            }
+                            out.write(buffer, 0, r)
+                        }
+                    }
+
+                    val bytes = out.toByteArray()
+                    f.parentFile?.mkdirs()
+                    f.writeBytes(bytes)
+                    onFile(path)
+                    return "OK: fetched $url -> $path (${bytes.size} bytes)"
+                } catch (e: Exception) {
+                    return "ERROR: fetch failed: ${e.message}"
+                } finally {
+                    conn.disconnect()
+                }
+            }
         }
     }
 
