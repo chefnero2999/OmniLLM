@@ -77,8 +77,8 @@ def main() -> int:
     problems = []
 
     call_sites = [
-        ("0 -> AgentScreen(", "AgentScreen"),
-        ("1 -> ChatScreen(", "ChatScreen"),
+        ("0 -> ChatScreen(", "ChatScreen"),
+        ("1 -> AgentScreen(", "AgentScreen"),
         ("2 -> ModelsScreen(", "ModelsScreen"),
         ("else -> SettingsScreen(", "SettingsScreen"),
     ]
@@ -147,10 +147,16 @@ def main() -> int:
                 elif ref not in zero:
                     problems.append(f"{vm_name}::{ref} takes parameters but is passed as a callback")
 
-            # UiState fields the screen reads must be declared.
+            # UiState fields the screen reads must be declared (primary constructor properties or member properties).
             if "data class UiState(" in vm:
-                ui = vm.split("data class UiState(", 1)[1].split("\n    )", 1)[0]
-                fields = set(re.findall(r"val (\w+):", ui))
+                ui_class = vm.split("data class UiState(", 1)[1]
+                # Split until class end
+                ui_constructor = ui_class.split("\n    )", 1)[0]
+                fields = set(re.findall(r"val (\w+):", ui_constructor))
+                # Also include properties inside class body if any
+                if "{" in ui_class.split("\n    )", 1)[-1][:50]:
+                    body = ui_class.split("{", 1)[1].split("}", 1)[0]
+                    fields.update(re.findall(r"val (\w+):", body))
                 used = set(re.findall(r"state\.(\w+)", src))
                 undeclared = sorted(used - fields)
                 if undeclared:
