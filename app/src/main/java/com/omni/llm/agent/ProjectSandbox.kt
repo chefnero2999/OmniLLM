@@ -53,9 +53,11 @@ object ProjectSandbox {
                 "reply produces an empty file — send the complete file contents.")
         }
         if (content.length > maxBytes) {
-            return Result(false, "ERROR: '$path' is ${content.length} chars, over the ${maxBytes}-char " +
-                "limit. Write it in parts: write_file the first part, then write_file the same path " +
-                "with the remainder appended is NOT possible, so split it into two files instead.")
+            return Result(
+                false,
+                "ERROR: '$path' is ${content.length} chars, over the ${maxBytes}-char limit. " +
+                    "Split the content into multiple files, each under the limit."
+            )
         }
         f.parentFile?.mkdirs()
         f.writeText(content)

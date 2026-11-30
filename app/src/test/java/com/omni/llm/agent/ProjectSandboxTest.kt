@@ -78,7 +78,7 @@ class ProjectSandboxTest {
     @Test fun `oversized content is refused with an actionable message`() {
         val result = ProjectSandbox.write(root, "big.txt", "x".repeat(200), 100)
         assertFalse(result.ok)
-        assertTrue(result.message.contains("limit"))
+        assertTrue(result.message.contains("Split the content into multiple files, each under the limit."))
     }
 
     @Test fun `a traversal write is refused and leaves no file behind`() {
