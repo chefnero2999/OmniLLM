@@ -14,7 +14,7 @@
 
 **Authored, Designed & Directed by [chefnero2999](https://github.com/chefnero2999)**
 
-[**Download Latest APK (v3.3.1)**](https://github.com/chefnero2999/OmniLLM/releases/download/v3.3.1/OmniLLM-v3.3.1-release-signed.apk) • [**All Releases**](https://github.com/chefnero2999/OmniLLM/releases) • [**Changelog**](#-complete-changelog) • [**Architecture**](#-architecture--under-the-hood) • [**Key Features**](#-key-capabilities) • [**Building from Source**](#-building-from-source)
+[**Download Latest APK (v3.4.0)**](https://github.com/chefnero2999/OmniLLM/releases/download/v3.4.0/OmniLLM-v3.4.0-release-signed.apk) • [**All Releases**](https://github.com/chefnero2999/OmniLLM/releases) • [**Changelog**](CHANGELOG.md) • [**Support**](SUPPORT.md) • [**Architecture**](#-architecture--under-the-hood) • [**Key Features**](#-key-capabilities) • [**Building from Source**](#-building-from-source)
 
 ---
 
@@ -173,10 +173,16 @@ Runs completely on device hardware via quantized GGUFs:
 
 ## 🛠 Building from Source
 
-### Requirements
+### Device Requirements
+- **OS**: Android 9.0 (API 28) or higher
+- **CPU**: 64-bit ARM (`arm64-v8a` with ARMv8.2-A+ dotprod/FP16 recommended)
+- **RAM**: Minimum 4 GB RAM for 1B models; 6 GB+ recommended for 3B models. Keyless cloud models run with minimal RAM (< 100 MB).
+- **GPU (Optional)**: Vulkan 1.1+ capable GPU for hardware acceleration.
+
+### Build Machine Requirements
 - **JDK 17+** (Recommended: Eclipse Adoptium Temurin 17)
-- **Android SDK** (API 28+ / Android 9.0 Pie or newer)
-- Target architecture: **`arm64-v8a`**
+- **Android SDK** (compileSdk 35)
+- **Memory**: Minimum 2 GB heap available for Gradle daemon during compilation with prebuilt native binaries (`-Pomni.usePrebuilt=true`).
 
 ```bash
 # 1. Clone the repository

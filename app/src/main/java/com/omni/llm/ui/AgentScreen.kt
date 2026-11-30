@@ -309,13 +309,13 @@ fun AgentScreen(
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                 shape = RoundedCornerShape(12.dp),
             ) {
-                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Start build", modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(if (state.activeSlug == null) "Build" else "Build again", fontWeight = FontWeight.Bold)
             }
             if (state.running) {
                 OutlinedButton(onClick = onStop, shape = RoundedCornerShape(12.dp)) {
-                    Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Filled.Close, contentDescription = "Stop build", modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("Stop")
                 }

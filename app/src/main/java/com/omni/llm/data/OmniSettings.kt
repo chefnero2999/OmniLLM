@@ -50,11 +50,25 @@ data class OmniSettings(
     val themeMode: String = "system", // "dark" | "light" | "system"
     val accentColor: String = "volt", // "volt" | "cobalt" | "copper" | "emerald" | "rose"
     val fontFamily: String = "default", // "default" | "sans" | "mono" | "serif"
+    /** Prompt preset id ("concise", "creative", "coding", or custom name) */
+    val promptPreset: String = "concise",
+    /** Optional local fact memory: off by default */
+    val memoryEnabled: Boolean = false,
+    /** JSON or delimited list of stored personal facts */
+    val storedMemory: String = "",
 ) {
     companion object {
         const val DEFAULT_SYSTEM_PROMPT =
             "You are OmniLLM, a concise on-device assistant. Answer directly. " +
                 "If you are unsure, say so instead of inventing facts."
+
+        const val CODING_SYSTEM_PROMPT =
+            "You are OmniLLM, an expert software engineer and systems architect. Write clean, idiomatic, " +
+                "efficient code with complete implementations and no omissions."
+
+        const val CREATIVE_SYSTEM_PROMPT =
+            "You are OmniLLM, a creative and expressive assistant. Elaborate thoughtfully, use vivid language, " +
+                "and explore imaginative perspectives."
 
         /**
          * Used only when unrestricted mode is on. This removes *this app's* hedging instruction.

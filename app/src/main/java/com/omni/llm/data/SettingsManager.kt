@@ -51,6 +51,9 @@ class SettingsManager(private val context: Context) {
         val themeMode = stringPreferencesKey("theme_mode")
         val accentColor = stringPreferencesKey("accent_color")
         val fontFamily = stringPreferencesKey("font_family")
+        val promptPreset = stringPreferencesKey("prompt_preset")
+        val memoryEnabled = booleanPreferencesKey("memory_enabled")
+        val storedMemory = stringPreferencesKey("stored_memory")
     }
 
     val settings: Flow<OmniSettings> = context.dataStore.data.map { p ->
@@ -82,6 +85,9 @@ class SettingsManager(private val context: Context) {
             themeMode = p[Keys.themeMode] ?: "system",
             accentColor = p[Keys.accentColor] ?: "volt",
             fontFamily = p[Keys.fontFamily] ?: "default",
+            promptPreset = p[Keys.promptPreset] ?: "concise",
+            memoryEnabled = p[Keys.memoryEnabled] ?: false,
+            storedMemory = p[Keys.storedMemory] ?: "",
         )
     }
 
@@ -148,6 +154,9 @@ class SettingsManager(private val context: Context) {
             p[Keys.themeMode] = next.themeMode
             p[Keys.accentColor] = next.accentColor
             p[Keys.fontFamily] = next.fontFamily
+            p[Keys.promptPreset] = next.promptPreset
+            p[Keys.memoryEnabled] = next.memoryEnabled
+            p[Keys.storedMemory] = next.storedMemory
         }
     }
 
@@ -246,6 +255,20 @@ class SettingsManager(private val context: Context) {
             ),
             warnings = warnings,
         )
+    }
+
+    /** Reset all preferences to default values */
+    suspend fun resetToDefaults() {
+        context.dataStore.edit { it.clear() }
+    }
+
+    /** Clear all app data including preferences */
+    suspend fun clearAllData() {
+        context.dataStore.edit { it.clear() }
+    }
+
+    companion object {
+        private const val TAG = "SettingsManager"
     }
 
     data class Enforced(val settings: OmniSettings, val warnings: List<String>)

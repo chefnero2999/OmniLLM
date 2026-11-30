@@ -458,7 +458,7 @@ private fun CompactModelCard(
                             }
                             else -> {
                                 Button(onClick = onDownload, enabled = !loading, shape = RoundedCornerShape(10.dp)) {
-                                    Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(15.dp))
+                                    Icon(Icons.Filled.Download, contentDescription = "Download model", modifier = Modifier.size(15.dp))
                                     Spacer(Modifier.width(6.dp))
                                     Text("Download (${Formatters.bytes(entry.fileSizeBytes)})", fontSize = 12.sp)
                                 }

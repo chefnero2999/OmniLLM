@@ -51,6 +51,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
@@ -74,10 +75,27 @@ private data class ChangelogEntry(
 
 private val BUILD_CHANGELOGS = listOf(
     ChangelogEntry(
+        version = "v3.4.0",
+        title = "Hardening, Security, Deep Markdown & Thread Management",
+        date = "2026-11-30",
+        badge = "LATEST",
+        notes = listOf(
+            "Hardened fetch_url with comprehensive SSRF protection (loopback, RFC1918, link-local, multicast, IPv6 ULA, redirects & 3 MB stream cap).",
+            "Added network_security_config.xml enforcing cleartextTrafficPermitted=false app-wide.",
+            "Enforced HTTPS requirement for all remote manifests with unsigned manifest warnings.",
+            "Implemented Schema 2 ChatStore with thread pinning, renaming, duplication, and cross-thread global search.",
+            "Added message edit branching history with multi-turn version navigation.",
+            "Added resilient streaming recovery preserving interrupted partial answers with 1-tap retry.",
+            "Integrated pure-Kotlin Markdown & Math AST parser for Compose (headings, blockquotes, lists, tables, links with confirmation, math).",
+            "Added in-app Privacy & Diagnostics viewer and direct GitHub bug & feature reporting with prefilled device info.",
+            "Added opt-in AES-256-GCM encrypted conversation backup with PBKDF2 passphrase key derivation.",
+        ),
+    ),
+    ChangelogEntry(
         version = "v3.3.1",
         title = "POSIX Zip Export, Resilient Agent Checkpoints & UX Polish",
         date = "2026-11-29",
-        badge = "LATEST",
+        badge = "PREVIOUS",
         notes = listOf(
             "Standardized Project ZIP archives to POSIX-compliant paths with buffered I/O streams and validation.",
             "Added + New Project pill in Forge Workbench and fixed checkpoint resumption without re-typing prompt.",
@@ -223,6 +241,8 @@ fun SettingsScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     QuickModePill("⚙️ Controls", active = subTab == 0, tint = MaterialTheme.colorScheme.primary, onClick = { subTab = 0 })
+                    QuickModePill("🛡️ Privacy & Honesty", active = subTab == 3, tint = OmniPalette.ok, onClick = { subTab = 3 })
+                    QuickModePill("🐞 Report / Feedback", active = subTab == 4, tint = OmniPalette.danger, onClick = { subTab = 4 })
                     QuickModePill("📜 Changelog", active = subTab == 1, tint = MaterialTheme.colorScheme.secondary, onClick = { subTab = 1 })
                     QuickModePill("✨ About & Credits", active = subTab == 2, tint = OmniPalette.copper, onClick = { subTab = 2 })
                 }
@@ -240,6 +260,8 @@ fun SettingsScreen(
             when (subTab) {
                 1 -> ChangelogPane()
                 2 -> CreditsPane()
+                3 -> PrivacyPane()
+                4 -> BugReportPane(context = LocalContext.current)
                 else -> {
                     state.settings.pendingCrashNotice?.let { notice ->
                         Card(
@@ -729,8 +751,124 @@ private fun CreditsPane() {
             InfoRow("Target ABI", "arm64-v8a (SIMD + Vulkan)")
             InfoRow("App License", "Apache 2.0")
         }
+    }
+}
 
-        Spacer(Modifier.height(24.dp))
+@Composable
+private fun PrivacyPane() {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Card(
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, OmniPalette.ok.copy(alpha = 0.5f)),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                Text("🛡️ PRIVACY & NETWORK TRANSPARENCY", fontFamily = FontFamily.Monospace, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = OmniPalette.ok)
+                Spacer(Modifier.height(6.dp))
+                Text("Zero Telemetry. Zero Accounts. Zero Hidden Trackers.", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "When running in Local Mode (offline GGUF model), 100% of inference runs on your device CPU/GPU and zero bytes leave your phone. " +
+                        "When you opt-in to Keyless Cloud, requests only route to the verified endpoints below:",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    lineHeight = 18.sp,
+                )
+            }
+        }
+
+        SectionCard("Exact Remote Endpoints Used") {
+            InfoRow("OVHcloud AI Endpoints", "https://*.endpoints.kepler.ai.cloud.ovh.net (DeepSeek V3/V4.1, Qwen 2.5 32B)")
+            InfoRow("LLM7 Gateway", "https://api.llm7.io/v1 (GPT-OSS, Kimi K2.7, Codestral)")
+            InfoRow("Pollinations AI", "https://text.pollinations.ai / https://image.pollinations.ai (Flux, Sana, Fallback text)")
+            InfoRow("Live Deep Web Search", "https://html.duckduckgo.com / https://text.pollinations.ai (User-initiated web grounding)")
+            InfoRow("Model Vault Downloads", "https://huggingface.co (Direct GGUF model downloads)")
+        }
+
+        SectionCard("Client Security Guarantees") {
+            InfoRow("Cleartext HTTP", "Disabled app-wide via network_security_config.xml")
+            InfoRow("Local Storage", "Isolated app sandbox (filesDir/chats)")
+            InfoRow("Analytics / Crash SDKs", "None. Zero third-party telemetry SDKs included.")
+        }
+    }
+}
+
+@Composable
+private fun BugReportPane(context: android.content.Context) {
+    val pm = context.packageManager
+    val pkgInfo = runCatching { pm.getPackageInfo(context.packageName, 0) }.getOrNull()
+    val versionName = pkgInfo?.versionName ?: "3.4.0"
+    val versionCode = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+        pkgInfo?.longVersionCode ?: 35L
+    } else {
+        @Suppress("DEPRECATION")
+        pkgInfo?.versionCode?.toLong() ?: 35L
+    }
+    val androidVer = "Android ${android.os.Build.VERSION.RELEASE} (SDK ${android.os.Build.VERSION.SDK_INT})"
+    val deviceModel = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}"
+
+    val prefilledBug = "### App Version\n$versionName ($versionCode)\n\n### Device\n$deviceModel\n\n### OS\n$androidVer\n\n### Description\n"
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Card(
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                Text("🐞 FEEDBACK & ISSUE TRACKING", fontFamily = FontFamily.Monospace, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.height(6.dp))
+                Text("Public Issues & Security Reporting", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "All bug reports, feature suggestions, and security audits go directly to the GitHub repository. " +
+                        "No personal email address is used.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        SectionCard("Prefilled Diagnostics Preview") {
+            Text(prefilledBug, fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(8.dp))
+            Button(
+                onClick = {
+                    val encodedBody = java.net.URLEncoder.encode(prefilledBug, "UTF-8")
+                    val url = "https://github.com/chefnero2999/OmniLLM/issues/new?template=bug_report.md&body=$encodedBody"
+                    val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                    runCatching { context.startActivity(intent) }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(10.dp)
+            ) {
+                Text("Open GitHub Bug Report")
+            }
+            Spacer(Modifier.height(4.dp))
+            OutlinedButton(
+                onClick = {
+                    val url = "https://github.com/chefnero2999/OmniLLM/issues/new?template=feature_request.md"
+                    val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                    runCatching { context.startActivity(intent) }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(10.dp)
+            ) {
+                Text("Open Feature Request")
+            }
+            Spacer(Modifier.height(4.dp))
+            OutlinedButton(
+                onClick = {
+                    val url = "https://github.com/chefnero2999/OmniLLM/security"
+                    val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                    runCatching { context.startActivity(intent) }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(10.dp)
+            ) {
+                Text("Report a Security Vulnerability")
+            }
+        }
     }
 }
 

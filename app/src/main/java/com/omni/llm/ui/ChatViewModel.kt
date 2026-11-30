@@ -68,6 +68,15 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val stopped: Boolean = false,
         val attachments: List<Attachment> = emptyList(),
         val citations: List<Citation> = emptyList(),
+        /** Local vs cloud execution badge */
+        val isLocal: Boolean = false,
+        /** Provider name (e.g. "ovh", "llm7", "pollinations", "device") */
+        val provider: String? = null,
+        /** True if memory was injected for this reply */
+        val usedMemory: Boolean = false,
+        /** Alternative versions of this turn when edited (branching) */
+        val branches: List<String> = emptyList(),
+        val branchIndex: Int = 0,
     )
 
     data class UiState(
@@ -327,8 +336,32 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val messages = _state.value.messages
         val idx = messages.indexOfFirst { it.id == id && it.role == "user" }
         if (idx < 0) return
-        _state.update { it.copy(messages = messages.take(idx)) }
+        val originalUserMsg = messages[idx]
+        val existingBranches = originalUserMsg.branches.ifEmpty { listOf(originalUserMsg.content) }
+        val updatedBranches = existingBranches + trimmed
+        val updatedUserMsg = originalUserMsg.copy(
+            content = trimmed,
+            branches = updatedBranches,
+            branchIndex = updatedBranches.size - 1
+        )
+        val truncated = messages.take(idx) + updatedUserMsg
+        _state.update { it.copy(messages = truncated) }
         send(trimmed)
+    }
+
+    fun switchBranch(id: Long, direction: Int) {
+        val messages = _state.value.messages
+        val idx = messages.indexOfFirst { it.id == id }
+        if (idx < 0) return
+        val m = messages[idx]
+        if (m.branches.size <= 1) return
+        val nextIdx = (m.branchIndex + direction).coerceIn(0, m.branches.size - 1)
+        if (nextIdx == m.branchIndex) return
+        val updated = m.copy(
+            content = m.branches[nextIdx],
+            branchIndex = nextIdx
+        )
+        _state.update { it.copy(messages = messages.toMutableList().also { list -> list[idx] = updated }) }
     }
 
     fun send(text: String) {
@@ -675,8 +708,15 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { cur ->
             cur.copy(
                 busy = false,
-                messages = cur.messages.map {
-                    if (it.id == id) it.copy(content = message, streaming = false, isError = true) else it
+                messages = cur.messages.map { m ->
+                    if (m.id == id) {
+                        val finalContent = if (m.content.isNotBlank()) {
+                            "${m.content.trimEnd()}\n\n⚠️ (Stream interrupted: $message)"
+                        } else {
+                            message
+                        }
+                        m.copy(content = finalContent, streaming = false, isError = true)
+                    } else m
                 },
             )
         }
@@ -697,6 +737,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val turns = mutableListOf<ChatTurn>()
         var used = estimateTokens(settings.systemPrompt)
         turns.add(ChatTurn("system", settings.systemPrompt))
+        if (settings.memoryEnabled && settings.storedMemory.isNotBlank()) {
+            val memoryBlock = "USER MEMORY & SAVED FACTS (use when relevant):\n${settings.storedMemory}"
+            used += estimateTokens(memoryBlock)
+            turns.add(ChatTurn("system", memoryBlock))
+        }
         if (carriedContext.isNotBlank()) {
             used += estimateTokens(carriedContext)
             turns.add(ChatTurn("system", carriedContext))
@@ -895,7 +940,40 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    // ---- search -----------------------------------------------------------------------------
+    // ---- search & thread management --------------------------------------------------------
+
+    fun renameCurrentThread(newTitle: String) {
+        val key = activeKey
+        viewModelScope.launch {
+            threads.rename(key, newTitle)
+            refreshSummaries()
+        }
+    }
+
+    fun pinCurrentThread(pinned: Boolean) {
+        val key = activeKey
+        viewModelScope.launch {
+            threads.setPinned(key, pinned)
+            refreshSummaries()
+        }
+    }
+
+    fun duplicateCurrentThread() {
+        val key = activeKey
+        viewModelScope.launch {
+            val newKey = "${key}_copy_${System.currentTimeMillis()}"
+            threads.duplicate(key, newKey)
+            refreshSummaries()
+            openModel(newKey)
+        }
+    }
+
+    fun searchAllThreads(query: String, onResult: (List<ChatStore.SearchHit>) -> Unit) {
+        viewModelScope.launch {
+            val hits = threads.searchAll(query)
+            onResult(hits)
+        }
+    }
 
     fun openSearch() {
         _state.value = _state.value.copy(searchOpen = true, searchQuery = "", filteredMessages = null)

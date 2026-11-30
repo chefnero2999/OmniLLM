@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- machine-drafted, needs review -->
+<resources>
+    <string name="app_name">OmniLLM</string>
+    <string name="notification_channel_name">स्थानीय अनुमान</string>
+    <string name="notification_channel_description">लंबे उत्तरों के दौरान स्थानीय मॉडल को चालू रखता है।</string>
+    <string name="notification_title">OmniLLM डिवाइस पर चल रहा है</string>
+
+    <!-- नेविगेशन और सामान्य यूआई -->
+    <string name="tab_workspace">वर्कस्पेस</string>
+    <string name="tab_forge">फोर्ज</string>
+    <string name="tab_vault">वॉल्ट</string>
+    <string name="tab_core">सेटिंग्स</string>
+    <string name="action_send">संदेश भेजें</string>
+    <string name="action_stop">रोकें</string>
+    <string name="action_retry">पुनः प्रयास करें</string>
+    <string name="action_copy">कॉपी करें</string>
+    <string name="action_copy_markdown">मार्कडाउन कॉपी करें</string>
+    <string name="action_read_aloud">बोलकर सुनाएं</string>
+    <string name="action_edit">संपादित करें और भेजें</string>
+    <string name="prompt_placeholder">कुछ भी पूछें या संकेत दर्ज करें…</string>
+    <string name="btn_download_model">मॉडल डाउनलोड करें</string>
+    <string name="btn_import_gguf">GGUF आयात करें</string>
+    <string name="btn_enable_cloud">क्लाउड विकल्प सक्षम करें</string>
+</resources>

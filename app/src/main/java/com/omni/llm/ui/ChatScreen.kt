@@ -13,6 +13,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -912,6 +913,15 @@ private fun TimelineSpineEntry(
                     Spacer(Modifier.width(8.dp))
                 }
                 if (isUser) {
+                    if (message.branches.size > 1) {
+                        Text(
+                            "${message.branchIndex + 1}/${message.branches.size}",
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 10.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 4.dp),
+                        )
+                    }
                     ActionIcon(Icons.Filled.ContentCopy, "Copy", MaterialTheme.colorScheme.onSurfaceVariant) { onCopy(message.content) }
                     ActionIcon(Icons.Filled.Edit, "Edit & Resend", MaterialTheme.colorScheme.primary, onEdit)
                 } else if (message.streaming) {
@@ -919,7 +929,7 @@ private fun TimelineSpineEntry(
                 } else {
                     ActionIcon(Icons.AutoMirrored.Filled.VolumeUp, "Read Aloud", MaterialTheme.colorScheme.primary) { onSpeak(message.content) }
                     ActionIcon(Icons.Filled.Refresh, "Retry", MaterialTheme.colorScheme.secondary) { onRetry(message.id) }
-                    ActionIcon(Icons.Filled.ContentCopy, "Copy", MaterialTheme.colorScheme.onSurfaceVariant) { onCopy(message.content) }
+                    ActionIcon(Icons.Filled.ContentCopy, "Copy Markdown", MaterialTheme.colorScheme.primary) { onCopy(message.content) }
                 }
             }
 
@@ -993,6 +1003,7 @@ private fun TimelineSpineEntry(
                     isError = message.isError,
                     streaming = message.streaming,
                     onCopyCode = onCopy,
+                    onOpenUrl = onOpenUrl,
                 )
             }
 
@@ -1047,6 +1058,7 @@ private fun RichTimelineBody(
     isError: Boolean,
     streaming: Boolean,
     onCopyCode: (String) -> Unit,
+    onOpenUrl: (String) -> Unit = {},
 ) {
     val segments = remember(content) {
         val list = mutableListOf<Segment>()
@@ -1087,6 +1099,7 @@ private fun RichTimelineBody(
                 is Segment.Prose -> FormattedText(
                     text = seg.text,
                     color = if (isError) OmniPalette.danger else MaterialTheme.colorScheme.onBackground,
+                    onOpenUrl = onOpenUrl,
                 )
                 is Segment.Code -> {
                     var showArtifact by remember { mutableStateOf(false) }
@@ -1183,62 +1196,177 @@ private fun FormattedText(
     text: String,
     color: Color,
     modifier: Modifier = Modifier,
+    onOpenUrl: ((String) -> Unit)? = null,
 ) {
     val inlineCodeColor = MaterialTheme.colorScheme.primary
     val inlineCodeBg = MaterialTheme.colorScheme.surfaceVariant
-    val annotated = remember(text, color, inlineCodeColor, inlineCodeBg) {
-        buildAnnotatedString {
-            var i = 0
-            val len = text.length
-            while (i < len) {
-                if (text[i] == '`') {
-                    val end = text.indexOf('`', i + 1)
-                    if (end != -1 && !text.substring(i + 1, end).contains('\n')) {
-                        withStyle(
-                            SpanStyle(
-                                fontFamily = FontFamily.Monospace,
-                                background = inlineCodeBg,
-                                color = inlineCodeColor,
-                                fontSize = 13.sp,
-                            )
-                        ) {
-                            append(text.substring(i + 1, end))
-                        }
-                        i = end + 1
-                        continue
+    val mathColor = OmniPalette.copper
+    val blocks = remember(text) { MarkdownParser.parse(text) }
+
+    var confirmUrl by remember { mutableStateOf<String?>(null) }
+    if (confirmUrl != null) {
+        AlertDialog(
+            onDismissRequest = { confirmUrl = null },
+            title = { Text("Open External Link?") },
+            text = { Text("Do you want to open this link in your browser?\n\n${confirmUrl}") },
+            confirmButton = {
+                TextButton(onClick = {
+                    val target = confirmUrl
+                    confirmUrl = null
+                    if (target != null) onOpenUrl?.invoke(target)
+                }) { Text("Open") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmUrl = null }) { Text("Cancel") }
+            }
+        )
+    }
+
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        blocks.forEach { block ->
+            when (block) {
+                is MarkdownBlock.Heading -> {
+                    val fontSize = when (block.level) {
+                        1 -> 20.sp
+                        2 -> 17.sp
+                        3 -> 15.sp
+                        else -> 14.sp
+                    }
+                    Text(
+                        text = block.text,
+                        fontSize = fontSize,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
+                    )
+                }
+                is MarkdownBlock.Blockquote -> {
+                    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                        Box(Modifier.width(3.dp).height(24.dp).background(MaterialTheme.colorScheme.secondary))
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = block.text,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontStyle = FontStyle.Italic,
+                            color = color.copy(alpha = 0.85f),
+                        )
                     }
                 }
-                if (text.startsWith("**", i)) {
-                    val end = text.indexOf("**", i + 2)
-                    if (end != -1) {
-                        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-                            append(text.substring(i + 2, end))
-                        }
-                        i = end + 2
-                        continue
+                is MarkdownBlock.BulletItem -> {
+                    Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 2.dp)) {
+                        Text("• ", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.width(4.dp))
+                        RenderInlineSpans(block.text, color, inlineCodeColor, inlineCodeBg, mathColor) { confirmUrl = it }
                     }
                 }
-                if (text[i] == '*' && (i == 0 || text[i - 1] != '*') && (i + 1 < len && text[i + 1] != '*')) {
-                    val end = text.indexOf('*', i + 1)
-                    if (end != -1 && !text.substring(i + 1, end).contains('\n')) {
-                        withStyle(SpanStyle(fontStyle = FontStyle.Italic)) {
-                            append(text.substring(i + 1, end))
-                        }
-                        i = end + 1
-                        continue
+                is MarkdownBlock.NumberedItem -> {
+                    Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 2.dp)) {
+                        Text("${block.number}. ", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.width(4.dp))
+                        RenderInlineSpans(block.text, color, inlineCodeColor, inlineCodeBg, mathColor) { confirmUrl = it }
                     }
                 }
-                append(text[i])
-                i++
+                is MarkdownBlock.DisplayMath -> {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                        border = BorderStroke(1.dp, OmniPalette.copper.copy(alpha = 0.3f)),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    ) {
+                        Text(
+                            text = block.math,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 13.sp,
+                            color = OmniPalette.copper,
+                            modifier = Modifier.padding(10.dp),
+                        )
+                    }
+                }
+                is MarkdownBlock.Table -> {
+                    Column(
+                        Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(8.dp))
+                    ) {
+                        // Header
+                        Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(6.dp)) {
+                            block.headers.forEach { h ->
+                                Text(h, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                            }
+                        }
+                        // Rows
+                        block.rows.forEachIndexed { rIdx, row ->
+                            Row(Modifier.fillMaxWidth().background(if (rIdx % 2 == 0) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)).padding(6.dp)) {
+                                row.forEach { cell ->
+                                    Text(cell, fontSize = 11.sp, color = color, modifier = Modifier.weight(1f))
+                                }
+                            }
+                        }
+                    }
+                }
+                is MarkdownBlock.Paragraph -> {
+                    RenderInlineSpans(block.text, color, inlineCodeColor, inlineCodeBg, mathColor) { confirmUrl = it }
+                }
+                is MarkdownBlock.CodeBlock -> {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = Color(0xFF0A0E16),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
+                    ) {
+                        Text(
+                            block.code,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 11.5.sp,
+                            color = Color(0xFFDBE6FF),
+                            modifier = Modifier.padding(8.dp).horizontalScroll(rememberScrollState())
+                        )
+                    }
+                }
             }
         }
     }
-    Text(
+}
+
+@Composable
+private fun RenderInlineSpans(
+    text: String,
+    color: Color,
+    codeColor: Color,
+    codeBg: Color,
+    mathColor: Color,
+    onLinkClick: (String) -> Unit,
+) {
+    val inlines = remember(text) { MarkdownParser.parseInlines(text) }
+    val annotated = remember(inlines, color, codeColor, codeBg, mathColor) {
+        buildAnnotatedString {
+            inlines.forEach { span ->
+                when (span) {
+                    is InlineSpan.Plain -> append(span.text)
+                    is InlineSpan.Bold -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(span.text) }
+                    is InlineSpan.Italic -> withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(span.text) }
+                    is InlineSpan.Code -> withStyle(SpanStyle(fontFamily = FontFamily.Monospace, background = codeBg, color = codeColor, fontSize = 12.sp)) { append(" ${span.text} ") }
+                    is InlineSpan.Math -> withStyle(SpanStyle(fontFamily = FontFamily.Monospace, color = mathColor, fontWeight = FontWeight.SemiBold)) { append(span.text) }
+                    is InlineSpan.Link -> {
+                        pushStringAnnotation(tag = "URL", annotation = span.url)
+                        withStyle(SpanStyle(color = codeColor, textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)) {
+                            append(span.text)
+                        }
+                        pop()
+                    }
+                }
+            }
+        }
+    }
+    androidx.compose.foundation.text.ClickableText(
         text = annotated,
-        style = MaterialTheme.typography.bodyMedium,
-        lineHeight = 21.sp,
-        color = color,
-        modifier = modifier,
+        style = MaterialTheme.typography.bodyMedium.copy(color = color, lineHeight = 21.sp),
+        onClick = { offset ->
+            annotated.getStringAnnotations(tag = "URL", start = offset, end = offset)
+                .firstOrNull()?.let { annotation ->
+                    onLinkClick(annotation.item)
+                }
+        }
     )
 }
 

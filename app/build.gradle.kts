@@ -18,8 +18,12 @@ android {
         applicationId = "com.omni.llm"
         minSdk = 28
         targetSdk = 35
-        versionCode = 34
-        versionName = "3.3.1"
+        val vcProp = (project.findProperty("omni.versionCode") as String?)
+            ?: System.getenv("OMNI_VERSION_CODE")
+        val vnProp = (project.findProperty("omni.versionName") as String?)
+            ?: System.getenv("OMNI_VERSION_NAME")
+        versionCode = vcProp?.toIntOrNull() ?: 35
+        versionName = vnProp ?: "3.4.0"
 
         // Referenced by ModelsManifest.kt. Point this at a static host (GitHub Pages, Cloudflare)
         // to refresh the model list without shipping an update. The bundled asset is used when
@@ -132,4 +136,5 @@ dependencies {
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
 }

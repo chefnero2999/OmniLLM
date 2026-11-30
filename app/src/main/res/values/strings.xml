@@ -4,4 +4,21 @@
     <string name="notification_channel_name">Local inference</string>
     <string name="notification_channel_description">Keeps the local model running during long generations.</string>
     <string name="notification_title">OmniLLM is running locally</string>
+
+    <!-- Navigation & Common UI -->
+    <string name="tab_workspace">Workspace</string>
+    <string name="tab_forge">Forge</string>
+    <string name="tab_vault">Vault</string>
+    <string name="tab_core">Core</string>
+    <string name="action_send">Send message</string>
+    <string name="action_stop">Stop generation</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_copy">Copy to clipboard</string>
+    <string name="action_copy_markdown">Copy Markdown</string>
+    <string name="action_read_aloud">Read aloud</string>
+    <string name="action_edit">Edit and resend</string>
+    <string name="prompt_placeholder">Ask anything or enter a prompt…</string>
+    <string name="btn_download_model">Download a Model</string>
+    <string name="btn_import_gguf">Import GGUF</string>
+    <string name="btn_enable_cloud">Enable Cloud Fallback</string>
 </resources>

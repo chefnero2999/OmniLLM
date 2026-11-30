@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- machine-drafted, needs review -->
+<resources>
+    <string name="app_name">OmniLLM</string>
+    <string name="notification_channel_name">Inferencia local</string>
+    <string name="notification_channel_description">Mantiene el modelo local en ejecución durante generaciones largas.</string>
+    <string name="notification_title">OmniLLM se está ejecutando localmente</string>
+
+    <!-- Navegación e interfaz de usuario -->
+    <string name="tab_workspace">Espacio</string>
+    <string name="tab_forge">Forja</string>
+    <string name="tab_vault">Bóveda</string>
+    <string name="tab_core">Ajustes</string>
+    <string name="action_send">Enviar mensaje</string>
+    <string name="action_stop">Detener generación</string>
+    <string name="action_retry">Reintentar</string>
+    <string name="action_copy">Copiar al portapapeles</string>
+    <string name="action_copy_markdown">Copiar Markdown</string>
+    <string name="action_read_aloud">Leer en voz alta</string>
+    <string name="action_edit">Editar y reenviar</string>
+    <string name="prompt_placeholder">Pregunta lo que sea o escribe un mensaje…</string>
+    <string name="btn_download_model">Descargar un modelo</string>
+    <string name="btn_import_gguf">Importar GGUF</string>
+    <string name="btn_enable_cloud">Activar nube alternativa</string>
+</resources>
