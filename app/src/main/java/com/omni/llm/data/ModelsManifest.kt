@@ -70,7 +70,9 @@ class ManifestRepository(private val context: Context) {
     /** Best-effort refresh. Returns the manifest now in effect. */
     suspend fun refreshFromNetwork(): ModelsManifest = withContext(Dispatchers.IO) {
         val current = load()
-        if (remoteUrl.isBlank() || remoteUrl.contains("REPLACE_ME")) return@withContext current
+        if (remoteUrl.isBlank() || remoteUrl.contains("REPLACE_ME") || !remoteUrl.startsWith("https://", ignoreCase = true)) {
+            return@withContext current
+        }
         val fetched = runCatching {
             val request = Request.Builder().url(remoteUrl).build()
             http.newCall(request).execute().use { response ->

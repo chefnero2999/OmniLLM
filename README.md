@@ -166,6 +166,9 @@ Runs completely on device hardware via quantized GGUFs:
 - **General & Coding**: LLaMA 3.2 1B / 3B, Qwen 2.5 1.5B / 3B
 - **Uncensored**: Refusal-free weights (`Llama 3.2 1B/3B Abliterated`, `Qwen 2.5 1.5B Abliterated`, `Dolphin 3.0`)
 
+> [!NOTE]
+> **Remote Model Manifest Security**: The optional `OMNI_MANIFEST_URL` build setting allows querying a remote JSON catalog. Remote manifests are unsigned and must only point to an HTTPS endpoint controlled directly by the maintainer.
+
 ---
 
 ## 🛠 Building from Source
