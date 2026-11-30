@@ -4,37 +4,30 @@ All notable changes to OmniLLM are documented in this file.
 
 ## [v3.4.0] — 2026-11-30
 
-### Hardening & Security
-- **SSRF Protection in AgentEngine**: Replaced literal prefix matching with complete `InetAddress.getAllByName` IP resolution check, rejecting loopback, RFC1918 site-local, link-local, multicast, any-local (0.0.0.0, ::), and unique-local IPv6 (fc00::/7).
-- **Hard Port & Protocol Enforcement**: Allowed only port 443 with HTTPS.
-- **Redirect Re-Validation**: Re-checks target host IP classification across up to 3 redirects.
-- **Streaming Response Cap**: Stream-parsed with a hard 3 MB ceiling preventing heap exhaustion.
-- **Network Security Configuration**: Added `network_security_config.xml` with `cleartextTrafficPermitted="false"`.
-- **Manifest URL Hardening**: Remote manifests reject non-HTTPS URLs with unsigned manifest warnings documented.
-- **Sandboxed Agent Limit Messaging**: Clarified file split instructions on oversized files.
+### Rendering & Workspace Quality
+- **Native Markdown AST**: Pure-Kotlin Compose AST parser supporting headings, blockquotes, bullet and numbered lists, and Compose table grids.
+- **Math Formatting**: Clean styled monospace blocks for inline (`$...$`) and display (`$$...$$`) math formulas.
+- **Link Confirmation**: Added tap confirmation dialogs before opening external URLs in the browser.
+- **Actionable Copying**: Added 1-tap Copy Markdown action on assistant messages.
 
-### Testing & Verification
-- **Automated CI/CD**: Added GitHub Actions workflows for continuous integration (`ci.yml`) and automated release publishing (`release.yml`).
-- **OkHttp MockWebServer Suite**: Added comprehensive mock tests for `KeylessCloudRouter` (429 rate limit failover, malformed HTML/JSON responses).
-- **Download Integrity Verification**: Added tests ensuring SHA-256 mismatch rejection and deletion.
-- **Autonomous Agent Loop Bounds**: Verified `MAX_TURNS` (24) bounds and tool-less nudge recovery.
-- **Storage & Schema Tests**: Added tests for Schema 2 migration, forward compatibility, thread search, and backup encryption.
+### Thread Management & Editing
+- **Thread Organization**: Support for pinning threads to top, renaming titles, duplicating threads, and single-thread deletion.
+- **Multi-Thread Global Search**: Instant keyword search across all conversation histories and titles stored on disk.
+- **Turn Version Branching**: Editing a previous prompt preserves the original turn and allows switching between versions.
+- **Streaming Recovery**: Preserves partial responses on interrupted network streams with an instant retry action.
 
-### Rendering & Chat Quality
-- **Pure-Kotlin Markdown & Math AST**: Native Compose parser for Markdown headings, blockquotes, bullet and numbered lists, Compose-based tables, display math (`$$...$$`), and inline math (`$...$`).
-- **Confirmation Link Dialog**: External links prompt for user confirmation before opening the system browser.
-- **Assistant Message Actions**: 1-tap Copy Markdown action on assistant messages.
-- **Thread Management**: Thread renaming, thread pinning (pinned threads sort first), thread duplication, and single thread deletion with confirmation.
-- **Cross-Thread Global Search**: Search across message bodies and thread titles on disk.
-- **Turn Branching**: Message editing preserves alternate branches with version navigation (`< 1/3 >`).
-- **Streaming Resilience**: Interrupted network streams preserve partial responses with actionable retry.
+### Security & Engine Hardening
+- **SSRF Protection in Agent Engine**: Resolved DNS hostname checking via `InetAddress.getAllByName`, rejecting loopback, RFC1918 private subnets, link-local, multicast, and IPv6 unique-local addresses.
+- **Strict HTTPS & Port 443 Enforcement**: Disabled cleartext traffic application-wide via `network_security_config.xml`.
+- **Stream Buffering Cap**: Added a 3 MB stream ceiling to prevent heap exhaustion during large response downloads.
+- **Remote Manifest Integrity**: Enforced HTTPS for remote manifest endpoints with unsigned manifest warnings.
 
-### Privacy, Features & Hygiene
-- **In-App Privacy Transparency**: Detailed list of exact outbound endpoints (OVHcloud, LLM7, Pollinations, DuckDuckGo, HuggingFace).
-- **In-App Issue & Feedback Reporting**: Prefilled GitHub issue links for bugs and feature requests without personal emails.
-- **Passphrase-Protected Encrypted Backup**: AES-256-GCM backup bundles with PBKDF2WithHmacSHA256 key derivation.
-- **Optional Fact Memory & System Prompt Presets**: Saved system prompt presets and local-only fact memory.
-- **Accessibility & Contrast**: Content descriptions added for icon buttons and contrast compliance across Obsidian and Frost themes.
+### Privacy, Utilities & Localization
+- **Network Transparency**: Added in-app Privacy viewer detailing every outbound endpoint (OVHcloud, LLM7, Pollinations, DuckDuckGo, HuggingFace).
+- **Encrypted Local Backups**: Opt-in passphrase-protected conversation export and restore using AES-256-GCM.
+- **System Prompt Presets & Local Memory**: Added quick system prompt presets (Concise, Coding, Creative) and optional local fact memory.
+- **Direct GitHub Issue Templates**: Added prefilled bug reporting and feature request screens with device diagnostics.
+- **Localization**: Extracted UI strings into `strings.xml` and added starter Spanish (`values-es`) and Hindi (`values-hi`) translations.
 
 ---
 

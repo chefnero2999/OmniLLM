@@ -76,19 +76,18 @@ private data class ChangelogEntry(
 private val BUILD_CHANGELOGS = listOf(
     ChangelogEntry(
         version = "v3.4.0",
-        title = "Hardening, Security, Deep Markdown & Thread Management",
+        title = "Native Markdown AST, Thread Management, Edit Branching & Security Hardening",
         date = "2026-11-30",
         badge = "LATEST",
         notes = listOf(
-            "Hardened fetch_url with comprehensive SSRF protection (loopback, RFC1918, link-local, multicast, IPv6 ULA, redirects & 3 MB stream cap).",
-            "Added network_security_config.xml enforcing cleartextTrafficPermitted=false app-wide.",
-            "Enforced HTTPS requirement for all remote manifests with unsigned manifest warnings.",
-            "Implemented Schema 2 ChatStore with thread pinning, renaming, duplication, and cross-thread global search.",
-            "Added message edit branching history with multi-turn version navigation.",
-            "Added resilient streaming recovery preserving interrupted partial answers with 1-tap retry.",
-            "Integrated pure-Kotlin Markdown & Math AST parser for Compose (headings, blockquotes, lists, tables, links with confirmation, math).",
-            "Added in-app Privacy & Diagnostics viewer and direct GitHub bug & feature reporting with prefilled device info.",
-            "Added opt-in AES-256-GCM encrypted conversation backup with PBKDF2 passphrase key derivation.",
+            "Native Jetpack Compose Markdown & Math AST rendering for headings, lists, tables, and math decks.",
+            "Thread lifecycle management: pin to top, rename, duplicate, and disk-wide global search.",
+            "Message turn branching: edit previous prompts while retaining alternate versions and navigation.",
+            "Resilient streaming recovery preserving partial answers with instant retry on connection drops.",
+            "Hardened agent URL fetching with comprehensive SSRF protection and 3 MB streaming ceiling.",
+            "Network security config enforcing strict HTTPS and port 443 application-wide.",
+            "In-app network transparency viewer and prefilled GitHub bug reporting.",
+            "Passphrase-protected AES-256-GCM encrypted backup and restore.",
         ),
     ),
     ChangelogEntry(
