@@ -105,6 +105,22 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import kotlinx.coroutines.launch
 import com.omni.llm.ui.theme.OmniPalette
 import com.omni.llm.util.Formatters
 import java.util.Locale
@@ -144,6 +160,14 @@ fun ChatScreen(
     onAttachUri: (Uri) -> Unit = {},
     onRemoveAttachment: (String) -> Unit = {},
     onEditAndResend: (Long, String) -> Unit = { _, _ -> },
+    onRenameThread: (String, String) -> Unit = { _, _ -> },
+    onPinThread: (String, Boolean) -> Unit = { _, _ -> },
+    onDeleteThread: (String) -> Unit = {},
+    onDuplicateThread: (String) -> Unit = {},
+    onGlobalSearch: (String) -> Unit = {},
+    onSelectPersona: (String) -> Unit = {},
+    onCompressContext: () -> Unit = {},
+    onSwitchBranch: (Long, Int) -> Unit = { _, _ -> },
 ) {
     var input by remember { mutableStateOf("") }
     // 0 = Obsidian Volt Workspace, 1 = Arena Duel, 2 = AI Studio
@@ -151,6 +175,11 @@ fun ChatScreen(
     var showVoiceOverlay by remember { mutableStateOf(false) }
     var attachMenuOpen by remember { mutableStateOf(false) }
     var editingMsg by remember { mutableStateOf<ChatViewModel.Message?>(null) }
+    var threadToDelete by remember { mutableStateOf<com.omni.llm.data.ChatStore.Summary?>(null) }
+    var threadToRename by remember { mutableStateOf<com.omni.llm.data.ChatStore.Summary?>(null) }
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val drawerScope = rememberCoroutineScope()
+    val haptic = LocalHapticFeedback.current
 
     val context = LocalContext.current
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
@@ -280,6 +309,192 @@ fun ChatScreen(
         label = "DotAlpha",
     )
 
+    if (threadToDelete != null) {
+        val target = threadToDelete!!
+        AlertDialog(
+            onDismissRequest = { threadToDelete = null },
+            title = { Text("Delete Conversation?") },
+            text = { Text("Delete \"${target.title}\"? This cannot be undone.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onDeleteThread(target.key)
+                        threadToDelete = null
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = OmniPalette.danger),
+                ) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { threadToDelete = null }) { Text("Cancel") } },
+        )
+    }
+
+    if (threadToRename != null) {
+        val target = threadToRename!!
+        var titleDraft by remember(target.key) { mutableStateOf(target.title) }
+        AlertDialog(
+            onDismissRequest = { threadToRename = null },
+            title = { Text("Rename Conversation") },
+            text = {
+                OutlinedTextField(
+                    value = titleDraft,
+                    onValueChange = { titleDraft = it },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            confirmButton = {
+                Button(onClick = {
+                    if (titleDraft.isNotBlank()) onRenameThread(target.key, titleDraft)
+                    threadToRename = null
+                }) { Text("Save") }
+            },
+            dismissButton = { TextButton(onClick = { threadToRename = null }) { Text("Cancel") } },
+        )
+    }
+
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            ModalDrawerSheet(
+                drawerContainerColor = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.width(300.dp),
+            ) {
+                Column(Modifier.fillMaxSize().padding(14.dp)) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("Conversations", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        FilledTonalButton(
+                            onClick = {
+                                onAskClear()
+                                drawerScope.launch { drawerState.close() }
+                            },
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        ) {
+                            Icon(Icons.Filled.Add, contentDescription = "New Chat", modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("New", fontSize = 12.sp)
+                        }
+                    }
+
+                    Spacer(Modifier.height(10.dp))
+
+                    OutlinedTextField(
+                        value = state.globalSearchQuery,
+                        onValueChange = onGlobalSearch,
+                        placeholder = { Text("Search all chats…", fontSize = 12.sp) },
+                        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+
+                    Spacer(Modifier.height(10.dp))
+
+                    // Personas quick-switcher
+                    Text("PERSONAS", fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(4.dp))
+                    Row(
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        listOf("default" to "Default", "coder" to "Coder", "tutor" to "Tutor", "creative" to "Creative").forEach { (id, label) ->
+                            val selected = state.activePersonaId == id
+                            FilterChip(
+                                selected = selected,
+                                onClick = { onSelectPersona(id) },
+                                label = { Text(label, fontSize = 11.sp) },
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(10.dp))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
+                    Spacer(Modifier.height(8.dp))
+
+                    if (state.globalSearchQuery.isNotBlank()) {
+                        Text("SEARCH RESULTS (${state.globalSearchResults.size})", fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.height(6.dp))
+                        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items(state.globalSearchResults) { hit ->
+                                Surface(
+                                    onClick = {
+                                        onPickModel(hit.threadKey)
+                                        drawerScope.launch { drawerState.close() }
+                                    },
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Column(Modifier.padding(10.dp)) {
+                                        Text(hit.threadTitle, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(hit.messageSnippet, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        Text("SAVED THREADS (${state.allThreads.size})", fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.height(6.dp))
+                        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items(state.allThreads, key = { it.key }) { t ->
+                                var menuOpen by remember { mutableStateOf(false) }
+                                val isActive = state.activeModel?.threadKey == t.key
+                                Surface(
+                                    onClick = {
+                                        onPickModel(t.key)
+                                        drawerScope.launch { drawerState.close() }
+                                    },
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = if (isActive) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Row(
+                                        Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        if (t.pinned) {
+                                            Icon(Icons.Filled.PushPin, contentDescription = "Pinned", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
+                                            Spacer(Modifier.width(6.dp))
+                                        }
+                                        Column(Modifier.weight(1f)) {
+                                            Text(t.title, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text("${t.key.substringAfter("|")} · ${t.count} msgs", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        }
+                                        Box {
+                                            IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(28.dp)) {
+                                                Icon(Icons.Filled.MoreVert, contentDescription = "Thread options", modifier = Modifier.size(16.dp))
+                                            }
+                                            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                                DropdownMenuItem(
+                                                    text = { Text(if (t.pinned) "Unpin" else "Pin to top") },
+                                                    onClick = { menuOpen = false; onPinThread(t.key, !t.pinned) }
+                                                )
+                                                DropdownMenuItem(
+                                                    text = { Text("Rename") },
+                                                    onClick = { menuOpen = false; threadToRename = t }
+                                                )
+                                                DropdownMenuItem(
+                                                    text = { Text("Duplicate") },
+                                                    onClick = { menuOpen = false; onDuplicateThread(t.key) }
+                                                )
+                                                DropdownMenuItem(
+                                                    text = { Text("Delete", color = OmniPalette.danger) },
+                                                    onClick = { menuOpen = false; threadToDelete = t }
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -308,74 +523,60 @@ fun ChatScreen(
                         .background(MaterialTheme.colorScheme.background)
                         .padding(horizontal = 12.dp, vertical = 8.dp)
                 ) {
-                    // Floating Telemetry Capsule (Obsidian Volt V3 Signature)
-                    Surface(
-                        shape = RoundedCornerShape(18.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                        modifier = Modifier.fillMaxWidth(),
+                    // Clean Borderless Top Bar (ChatGPT / Claude / Gemini blend)
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Row(
-                            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                        IconButton(
+                            onClick = { drawerScope.launch { drawerState.open() } },
+                            modifier = Modifier.size(36.dp),
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(9.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        (if (state.busy) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary).copy(
-                                            alpha = if (state.busy) dotAlpha else 1f
-                                        )
-                                    )
-                            )
-                            Spacer(Modifier.width(10.dp))
-                            Column(
-                                Modifier
-                                    .weight(1f)
-                                    .clickable { onOpenPicker() }
+                            Icon(Icons.Filled.Menu, contentDescription = "Conversations menu", modifier = Modifier.size(22.dp))
+                        }
+
+                        Surface(
+                            onClick = { onOpenPicker() },
+                            shape = RoundedCornerShape(999.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                        ) {
+                            Row(
+                                Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        state.activeModel?.name ?: "Local Engine",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                    Icon(
-                                        Icons.Filled.ArrowDropDown,
-                                        contentDescription = "Switch model",
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(18.dp),
-                                    )
-                                }
-                                val modeTag = if (state.activeModel?.providerId == "local" || state.activeModel == null) "LOCAL" else "CLOUD"
-                                val tpsTag = if (state.lastTokensPerSec > 0.0) " · ${String.format(Locale.US, "%.1f", state.lastTokensPerSec)} tok/s" else ""
+                                Box(
+                                    modifier = Modifier
+                                        .size(7.dp)
+                                        .clip(CircleShape)
+                                        .background(
+                                            (if (state.busy) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary).copy(
+                                                alpha = if (state.busy) dotAlpha else 1f
+                                            )
+                                        )
+                                )
+                                Spacer(Modifier.width(8.dp))
                                 Text(
-                                    "$modeTag$tpsTag · ${state.messages.count { it.role != "system" }} msgs",
-                                    fontFamily = FontFamily.Monospace,
-                                    fontSize = 10.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    state.activeModel?.name ?: "Local Engine",
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Spacer(Modifier.width(2.dp))
+                                Icon(
+                                    Icons.Filled.ArrowDropDown,
+                                    contentDescription = "Switch model",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp),
                                 )
                             }
-                            if (hubMode == 0) {
-                                IconButton(onClick = onOpenSearch, modifier = Modifier.size(32.dp)) {
-                                    Icon(Icons.Filled.Search, contentDescription = "Search", modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
-                                IconButton(onClick = onOpenContextSheet, modifier = Modifier.size(32.dp)) {
-                                    Icon(
-                                        Icons.AutoMirrored.Filled.MenuBook,
-                                        contentDescription = "Context Bridge",
-                                        modifier = Modifier.size(18.dp),
-                                        tint = if (state.contextSources.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.secondary,
-                                    )
-                                }
-                                IconButton(onClick = onAskClear, modifier = Modifier.size(32.dp)) {
-                                    Icon(Icons.Filled.DeleteSweep, contentDescription = "Clear", modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
+                        }
+
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = onAskClear, modifier = Modifier.size(36.dp)) {
+                                Icon(Icons.Filled.Add, contentDescription = "New Chat", modifier = Modifier.size(22.dp))
                             }
                         }
                     }
@@ -689,6 +890,26 @@ fun ChatScreen(
                             }
                             if (!state.busy && displayMessages.any { it.role == "assistant" } && state.filteredMessages == null) {
                                 item {
+                                    Row(
+                                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        listOf("Make it shorter", "Explain simply", "Continue").forEach { chip ->
+                                            AssistChip(
+                                                onClick = {
+                                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                    onSend(chip)
+                                                },
+                                                label = { Text(chip, fontSize = 11.sp) },
+                                            )
+                                        }
+                                        if (state.messages.size > 6) {
+                                            AssistChip(
+                                                onClick = onCompressContext,
+                                                label = { Text("Compress thread", fontSize = 11.sp) },
+                                            )
+                                        }
+                                    }
                                     TextButton(onClick = onRegenerate, modifier = Modifier.fillMaxWidth()) {
                                         Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.secondary)
                                         Spacer(Modifier.width(6.dp))
@@ -712,6 +933,7 @@ fun ChatScreen(
                 )
             }
         }
+    }
     }
 }
 
@@ -859,46 +1081,31 @@ private fun TimelineSpineEntry(
         else -> MaterialTheme.colorScheme.secondary
     }
 
-    Row(
+    Column(
         Modifier
             .fillMaxWidth()
-            .height(IntrinsicSize.Min)
+            .then(
+                if (isUser) {
+                    Modifier
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f), RoundedCornerShape(18.dp))
+                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                } else {
+                    Modifier.padding(vertical = 4.dp)
+                }
+            )
             .combinedClickable(onClick = {}, onLongClick = { onCopy(message.content) }),
     ) {
-        // Vertical Timeline Rail + Glowing Node
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.width(16.dp).fillMaxHeight(),
-        ) {
-            Spacer(Modifier.height(4.dp))
-            Box(
-                modifier = Modifier
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(railColor)
-            )
-            Box(
-                modifier = Modifier
-                    .width(2.dp)
-                    .weight(1f)
-                    .background(railColor.copy(alpha = 0.4f))
-            )
-        }
-
-        Spacer(Modifier.width(10.dp))
-
-        Column(Modifier.weight(1f)) {
-            // Spine Header Label + Actions
+        Column(Modifier.fillMaxWidth()) {
+            // Subtle Header Label + Actions
             Row(
                 Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = if (isUser) "YOU" else (message.modelName ?: "OMNILLM").uppercase(),
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = railColor,
+                    text = if (isUser) "You" else (message.modelName ?: "OmniLLM"),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (message.isError) OmniPalette.danger else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
@@ -906,9 +1113,8 @@ private fun TimelineSpineEntry(
                 if (!isUser && message.tokensPerSec > 0.0) {
                     Text(
                         String.format(Locale.US, "%.1f tok/s", message.tokensPerSec),
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 10.sp,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     )
                     Spacer(Modifier.width(8.dp))
                 }

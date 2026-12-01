@@ -2,6 +2,20 @@
 
 All notable changes to OmniLLM are documented in this file.
 
+## [v3.5.0] — 2026-12-01
+
+### Workspace & Navigation Overhaul
+- **Top-Left Conversations Drawer (`☰`)**: Swipe-to-open drawer keeping every model's conversations isolated and saved until deleted, with Pin to top, Rename, Duplicate, and Delete.
+- **Disk-Wide Global Search**: Search across all saved threads and titles directly from the Conversations Drawer.
+- **Personas Quick-Switcher**: Switch between Default, Coder, Tutor, and Creative personas from the drawer.
+- **Minimalist Chat UI**: Removed heavy borders, vertical timeline rails, and loud monospace headers in favor of clean ChatGPT/Claude-style bubbles, a borderless top bar, and a streamlined floating composer.
+- **1-Tap Follow-Up Chips & Context Compression**: Quick follow-up actions (*Make it shorter*, *Explain simply*, *Continue*) and one-tap thread compression.
+
+### Onboarding & Safety Confirmations
+- **3-Screen Skippable Onboarding**: Clean first-run flow covering on-device privacy, keyless cloud routing, and model setup.
+- **Deletion & Reset Confirmations**: Confirmation dialogs before deleting downloaded GGUF models, plus two-step confirmation for resetting defaults or clearing app data.
+- **Prebuilt Binary Checksums**: Added `CHECKSUMS.sha256` for `libomnillm.so`.
+
 ## [v3.4.0] — 2026-11-30
 
 ### Rendering & Workspace Quality

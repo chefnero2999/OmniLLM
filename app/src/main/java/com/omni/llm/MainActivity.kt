@@ -197,6 +197,14 @@ private fun OmniShell(
                     onAttachUri = chatVm::attachUri,
                     onRemoveAttachment = chatVm::removeAttachment,
                     onEditAndResend = chatVm::editAndResend,
+                    onRenameThread = chatVm::renameThread,
+                    onPinThread = chatVm::pinThread,
+                    onDeleteThread = chatVm::deleteThreadByKey,
+                    onDuplicateThread = chatVm::duplicateThreadByKey,
+                    onGlobalSearch = chatVm::updateGlobalSearch,
+                    onSelectPersona = chatVm::selectPersona,
+                    onCompressContext = chatVm::compressContext,
+                    onSwitchBranch = chatVm::switchBranch,
                 )
                 1 -> AgentScreen(
                     state = agentState,

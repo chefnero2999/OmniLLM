@@ -117,6 +117,12 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         /** null = no filter active; non-null = filtered message list to display. */
         val filteredMessages: List<Message>? = null,
 
+        // ---- Conversations Drawer & Personas ------------------------------------------------
+        val allThreads: List<ChatStore.Summary> = emptyList(),
+        val globalSearchQuery: String = "",
+        val globalSearchResults: List<ChatStore.SearchHit> = emptyList(),
+        val activePersonaId: String = "default",
+
         // ---- Multimodal Workspace Controls --------------------------------------------------
         val deepWebEnabled: Boolean = false,
         val conciseMode: Boolean = false,
@@ -800,7 +806,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun refreshSummaries() {
         val keys = ModelCatalog.models.map { it.threadKey }
-        _state.value = _state.value.copy(threadSummary = threads.summaries(keys))
+        _state.value = _state.value.copy(
+            threadSummary = threads.summaries(keys),
+            allThreads = threads.listAllThreads(),
+        )
     }
 
     /** Switch to a model's own conversation. Nothing from the previous thread is carried in. */
@@ -941,6 +950,80 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // ---- search & thread management --------------------------------------------------------
+
+    fun renameThread(key: String, newTitle: String) {
+        viewModelScope.launch {
+            threads.rename(key, newTitle)
+            refreshSummaries()
+        }
+    }
+
+    fun pinThread(key: String, pinned: Boolean) {
+        viewModelScope.launch {
+            threads.setPinned(key, pinned)
+            refreshSummaries()
+        }
+    }
+
+    fun deleteThreadByKey(key: String) {
+        viewModelScope.launch {
+            threads.delete(key)
+            if (key == activeKey) {
+                _state.update { it.copy(messages = emptyList(), banner = null) }
+            }
+            refreshSummaries()
+        }
+    }
+
+    fun duplicateThreadByKey(key: String) {
+        viewModelScope.launch {
+            val newKey = "${key}_copy_${System.currentTimeMillis()}"
+            threads.duplicate(key, newKey)
+            refreshSummaries()
+            openModel(newKey)
+        }
+    }
+
+    fun updateGlobalSearch(query: String) {
+        _state.update { it.copy(globalSearchQuery = query) }
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) {
+            _state.update { it.copy(globalSearchResults = emptyList()) }
+            return
+        }
+        viewModelScope.launch {
+            val hits = threads.searchAll(trimmed)
+            _state.update { it.copy(globalSearchResults = hits) }
+        }
+    }
+
+    fun selectPersona(personaId: String) {
+        _state.update { it.copy(activePersonaId = personaId) }
+        val prompt = when (personaId) {
+            "coder" -> OmniSettings.CODING_SYSTEM_PROMPT
+            "tutor" -> "You are OmniLLM, a patient and clear study tutor. Break down complex topics step-by-step with intuitive analogies and check understanding."
+            "creative" -> OmniSettings.CREATIVE_SYSTEM_PROMPT
+            else -> OmniSettings.DEFAULT_SYSTEM_PROMPT
+        }
+        viewModelScope.launch {
+            container.settings.update { it.copy(systemPrompt = prompt, promptPreset = personaId) }
+        }
+    }
+
+    fun compressContext() {
+        val msgs = _state.value.messages
+        if (msgs.size <= 4 || _state.value.busy) return
+        val kept = msgs.takeLast(4)
+        val summaryText = "Earlier conversation summary (${msgs.size - 4} turns compressed): " +
+            msgs.dropLast(4).filter { it.role == "user" }.joinToString("; ") { it.content.take(60) }
+        val summaryMsg = Message(
+            id = nextId.incrementAndGet(),
+            role = "system",
+            content = summaryText,
+        )
+        _state.update { it.copy(messages = listOf(summaryMsg) + kept, banner = "Older turns compressed to save context.") }
+        persist()
+    }
 
     fun renameCurrentThread(newTitle: String) {
         val key = activeKey

@@ -75,10 +75,23 @@ private data class ChangelogEntry(
 
 private val BUILD_CHANGELOGS = listOf(
     ChangelogEntry(
+        version = "v3.5.0",
+        title = "Minimalist Workspace UI, Conversations Drawer & Personas",
+        date = "2026-12-01",
+        badge = "LATEST",
+        notes = listOf(
+            "Added top-left Conversations Drawer (☰) with swipe-to-open, per-model isolated threads, Pin/Rename/Duplicate/Delete, and global search.",
+            "Added Personas quick-switcher (Default, Coder, Tutor, Creative) inside the drawer.",
+            "Redesigned Chat UI with clean Claude/ChatGPT-style bubbles, borderless top bar, and streamlined floating composer.",
+            "Added 1-tap follow-up chips and one-tap thread compression.",
+            "Upgraded onboarding to a 3-screen skippable flow and added model deletion & reset confirmations.",
+        ),
+    ),
+    ChangelogEntry(
         version = "v3.4.0",
         title = "Native Markdown AST, Thread Management, Edit Branching & Security Hardening",
         date = "2026-11-30",
-        badge = "LATEST",
+        badge = "PREVIOUS",
         notes = listOf(
             "Native Jetpack Compose Markdown & Math AST rendering for headings, lists, tables, and math decks.",
             "Thread lifecycle management: pin to top, rename, duplicate, and disk-wide global search.",
