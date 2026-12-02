@@ -14,7 +14,7 @@
 
 **Authored, Designed & Directed by [chefnero2999](https://github.com/chefnero2999)**
 
-[**Download Latest APK (v3.4.0)**](https://github.com/chefnero2999/OmniLLM/releases/download/v3.4.0/OmniLLM-v3.4.0-release-signed.apk) • [**All Releases**](https://github.com/chefnero2999/OmniLLM/releases) • [**Changelog**](CHANGELOG.md) • [**Support**](SUPPORT.md) • [**Architecture**](#-architecture--under-the-hood) • [**Key Features**](#-key-capabilities) • [**Building from Source**](#-building-from-source)
+[**Download Latest APK (v3.6.0)**](https://github.com/chefnero2999/OmniLLM/releases/download/v3.6.0/OmniLLM-v3.6.0-release-signed.apk) • [**All Releases**](https://github.com/chefnero2999/OmniLLM/releases) • [**Changelog**](CHANGELOG.md) • [**Support**](SUPPORT.md) • [**Architecture**](#-architecture--under-the-hood) • [**Key Features**](#-key-capabilities) • [**Building from Source**](#-building-from-source)
 
 ---
 

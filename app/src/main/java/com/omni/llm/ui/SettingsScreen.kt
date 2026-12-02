@@ -75,10 +75,21 @@ private data class ChangelogEntry(
 
 private val BUILD_CHANGELOGS = listOf(
     ChangelogEntry(
+        version = "v3.6.0",
+        title = "Artifact Cards, Syntax Highlighting & Polish",
+        date = "2026-12-02",
+        badge = "LATEST",
+        notes = listOf(
+            "Added Claude-style compact Artifact Cards for interactive HTML/JS previews with a raw code toggle.",
+            "Added lightweight syntax highlighting for Kotlin, Python, JS, and HTML code blocks.",
+            "Updated documentation and release metadata for v3.6.0.",
+        ),
+    ),
+    ChangelogEntry(
         version = "v3.5.0",
         title = "Minimalist Workspace UI, Conversations Drawer & Personas",
         date = "2026-12-01",
-        badge = "LATEST",
+        badge = "PREVIOUS",
         notes = listOf(
             "Added top-left Conversations Drawer (☰) with swipe-to-open, per-model isolated threads, Pin/Rename/Duplicate/Delete, and global search.",
             "Added Personas quick-switcher (Default, Coder, Tutor, Creative) inside the drawer.",

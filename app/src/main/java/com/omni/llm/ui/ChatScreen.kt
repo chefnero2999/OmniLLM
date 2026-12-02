@@ -1309,13 +1309,50 @@ private fun RichTimelineBody(
                 )
                 is Segment.Code -> {
                     var showArtifact by remember { mutableStateOf(false) }
+                    var showRawCode by remember { mutableStateOf(false) }
                     val isHtml = seg.lang.equals("html", true) ||
                         seg.code.contains("<!doctype html", true) ||
                         seg.code.contains("<html", true)
+                    if (isHtml && !streaming && !showRawCode) {
+                        Surface(
+                            onClick = { showArtifact = true },
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Row(
+                                Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                                    Box(
+                                        Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Text("⚡", fontSize = 15.sp)
+                                    }
+                                    Spacer(Modifier.width(12.dp))
+                                    Column {
+                                        Text("Interactive HTML App", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                                        Text("Tap to run live preview", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Text(
+                                        "Code",
+                                        fontSize = 11.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.clickable { showRawCode = true },
+                                    )
+                                    Text("Open ›", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+                                }
+                            }
+                        }
+                    } else {
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         color = Color(0xFF0A0E16),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Column {
@@ -1354,18 +1391,19 @@ private fun RichTimelineBody(
                                     }
                                 }
                             }
+                            val highlighted = remember(seg.code) { highlightCode(seg.code) }
                             Text(
-                                seg.code,
+                                highlighted,
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 11.5.sp,
                                 lineHeight = 16.sp,
-                                color = Color(0xFFDBE6FF),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .horizontalScroll(rememberScrollState())
                                     .padding(10.dp),
                             )
                         }
+                    }
                     }
                     if (showArtifact) {
                         ArtifactPreviewDialog(html = seg.code, onDismiss = { showArtifact = false })
@@ -1393,6 +1431,53 @@ private fun ContextMeter(state: ChatViewModel.UiState) {
                     .height(2.dp),
                 color = color,
             )
+        }
+    }
+}
+
+private val CODE_KEYWORDS = setOf(
+    "fun", "val", "var", "if", "else", "for", "while", "return", "class", "object", "interface",
+    "import", "package", "when", "true", "false", "null", "def", "async", "await", "function",
+    "const", "let", "export", "from", "try", "catch", "throw", "new", "this", "public", "private"
+)
+
+private fun highlightCode(code: String): androidx.compose.ui.text.AnnotatedString {
+    val base = Color(0xFFDBE6FF)
+    val kwColor = Color(0xFF7DD3FC)
+    val strColor = Color(0xFF86EFAC)
+    val cmtColor = Color(0xFF64748B)
+    return buildAnnotatedString {
+        var i = 0
+        val n = code.length
+        while (i < n) {
+            if (code.startsWith("//", i) || (code[i] == '#' && (i == 0 || code[i - 1] == '\n'))) {
+                val end = code.indexOf('\n', i).let { if (it == -1) n else it }
+                withStyle(SpanStyle(color = cmtColor)) { append(code.substring(i, end)) }
+                i = end
+                continue
+            }
+            if (code[i] == '"' || code[i] == '\'') {
+                val q = code[i]
+                var end = i + 1
+                while (end < n && code[end] != q && code[end] != '\n') {
+                    if (code[end] == '\\' && end + 1 < n) end++
+                    end++
+                }
+                if (end < n && code[end] == q) end++
+                withStyle(SpanStyle(color = strColor)) { append(code.substring(i, end)) }
+                i = end
+                continue
+            }
+            if (code[i].isLetter() || code[i] == '_') {
+                var end = i + 1
+                while (end < n && (code[end].isLetterOrDigit() || code[end] == '_')) end++
+                val word = code.substring(i, end)
+                withStyle(SpanStyle(color = if (word in CODE_KEYWORDS) kwColor else base)) { append(word) }
+                i = end
+                continue
+            }
+            withStyle(SpanStyle(color = base)) { append(code[i]) }
+            i++
         }
     }
 }

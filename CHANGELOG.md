@@ -2,6 +2,12 @@
 
 All notable changes to OmniLLM are documented in this file.
 
+## [v3.6.0] — 2026-12-02
+
+### Workspace & Rendering
+- **Claude-Style Artifact Cards**: Interactive HTML/JS code blocks now render as compact, tappable Artifact cards (*Interactive HTML App · Tap to run live preview*) with an optional raw code toggle.
+- **Syntax-Highlighted Code Blocks**: Lightweight keyword, string, and comment highlighting for Kotlin, Python, JavaScript, and HTML code blocks.
+
 ## [v3.5.0] — 2026-12-01
 
 ### Workspace & Navigation Overhaul
