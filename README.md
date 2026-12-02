@@ -70,8 +70,6 @@ Built by [chefnero2999](https://github.com/chefnero2999).
   ./gradlew assembleDebug -Pomni.usePrebuilt=true
   ```
 
-> **Note on Remote Manifests**: `OMNI_MANIFEST_URL` enforces HTTPS-only endpoints. Remote manifests are unsigned and should only point to a host you control.
-
 ---
 
 ## License
