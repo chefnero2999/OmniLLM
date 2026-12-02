@@ -205,6 +205,11 @@ private fun OmniShell(
                     onSelectPersona = chatVm::selectPersona,
                     onCompressContext = chatVm::compressContext,
                     onSwitchBranch = chatVm::switchBranch,
+                    onSelectAutoModel = chatVm::selectAutoModel,
+                    onOpenInForge = { html ->
+                        agentVm.setPrompt("Refine this HTML app:\n```html\n$html\n```")
+                        selected = 1
+                    },
                 )
                 1 -> AgentScreen(
                     state = agentState,

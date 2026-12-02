@@ -168,6 +168,8 @@ fun ChatScreen(
     onSelectPersona: (String) -> Unit = {},
     onCompressContext: () -> Unit = {},
     onSwitchBranch: (Long, Int) -> Unit = { _, _ -> },
+    onSelectAutoModel: () -> Unit = {},
+    onOpenInForge: (String) -> Unit = {},
 ) {
     var input by remember { mutableStateOf("") }
     // 0 = Obsidian Volt Workspace, 1 = Arena Duel, 2 = AI Studio
@@ -393,13 +395,20 @@ fun ChatScreen(
 
                     Spacer(Modifier.height(10.dp))
 
-                    // Personas quick-switcher
-                    Text("PERSONAS", fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    // Personas quick-switcher + Auto Model
+                    Text("PERSONAS & ROUTING", fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(4.dp))
                     Row(
                         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
+                        AssistChip(
+                            onClick = {
+                                onSelectAutoModel()
+                                drawerScope.launch { drawerState.close() }
+                            },
+                            label = { Text("✦ Auto (Best)", fontSize = 11.sp) },
+                        )
                         listOf("default" to "Default", "coder" to "Coder", "tutor" to "Tutor", "creative" to "Creative").forEach { (id, label) ->
                             val selected = state.activePersonaId == id
                             FilterChip(
@@ -1073,6 +1082,7 @@ private fun TimelineSpineEntry(
     onSpeak: (String) -> Unit,
     onEdit: () -> Unit,
     onOpenUrl: (String) -> Unit,
+    onOpenInForge: (String) -> Unit = {},
 ) {
     val isUser = message.role == "user"
     val railColor = when {
@@ -1210,6 +1220,7 @@ private fun TimelineSpineEntry(
                     streaming = message.streaming,
                     onCopyCode = onCopy,
                     onOpenUrl = onOpenUrl,
+                    onOpenInForge = onOpenInForge,
                 )
             }
 
@@ -1265,6 +1276,7 @@ private fun RichTimelineBody(
     streaming: Boolean,
     onCopyCode: (String) -> Unit,
     onOpenUrl: (String) -> Unit = {},
+    onOpenInForge: (String) -> Unit = {},
 ) {
     val segments = remember(content) {
         val list = mutableListOf<Segment>()
@@ -1339,6 +1351,12 @@ private fun RichTimelineBody(
                                     }
                                 }
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Text(
+                                        "Forge",
+                                        fontSize = 11.sp,
+                                        color = MaterialTheme.colorScheme.secondary,
+                                        modifier = Modifier.clickable { onOpenInForge(seg.code) },
+                                    )
                                     Text(
                                         "Code",
                                         fontSize = 11.sp,

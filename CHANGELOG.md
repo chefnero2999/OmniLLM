@@ -2,6 +2,12 @@
 
 All notable changes to OmniLLM are documented in this file.
 
+## [v3.7.0] — 2026-12-02
+
+### Workspace & Routing
+- **Smart Auto (Best) Model Mode**: Added one-tap Auto routing in the Conversations Drawer to pick the top agent-ready model.
+- **Open in Forge**: Added a 1-tap **Forge** shortcut on HTML Artifact cards to jump straight into the Forge simulator.
+
 ## [v3.6.0] — 2026-12-02
 
 ### Workspace & Rendering

@@ -75,10 +75,22 @@ private data class ChangelogEntry(
 
 private val BUILD_CHANGELOGS = listOf(
     ChangelogEntry(
+        version = "v3.7.0",
+        title = "Auto Routing, Forge Jump, Update Checker & Backup UI",
+        date = "2026-12-02",
+        badge = "LATEST",
+        notes = listOf(
+            "Added Smart Auto (Best) model routing in the Conversations Drawer.",
+            "Added 1-tap 'Forge' jump on HTML Artifact cards to refine apps in the Forge simulator.",
+            "Added In-App Update Checker in Settings checking GitHub Releases.",
+            "Added Export (JSON/Markdown) and Encrypted Backup UI in Settings.",
+        ),
+    ),
+    ChangelogEntry(
         version = "v3.6.0",
         title = "Artifact Cards, Syntax Highlighting & Polish",
         date = "2026-12-02",
-        badge = "LATEST",
+        badge = "PREVIOUS",
         notes = listOf(
             "Added Claude-style compact Artifact Cards for interactive HTML/JS previews with a raw code toggle.",
             "Added lightweight syntax highlighting for Kotlin, Python, JS, and HTML code blocks.",

@@ -825,6 +825,15 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             .firstOrNull()
     }
 
+    fun selectAutoModel() {
+        val best = ModelCatalog.models
+            .filter { it.usable && !it.image }
+            .sortedByDescending { it.agentReady }
+            .firstOrNull() ?: return
+        openModel(best.threadKey)
+        _state.update { it.copy(banner = "Auto-routed to ${best.name}") }
+    }
+
     fun openModel(key: String) {
         val model = ModelCatalog.find(key) ?: return
         if (model.image) {

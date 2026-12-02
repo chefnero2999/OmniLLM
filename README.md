@@ -4,11 +4,11 @@
 
 **Local-first AI workstation and keyless cloud hub for Android.**
 
-[![Release](https://img.shields.io/badge/release-v3.6.0-111827?style=flat-square)](https://github.com/chefnero2999/OmniLLM/releases/latest)
+[![Release](https://img.shields.io/badge/release-v3.7.0-111827?style=flat-square)](https://github.com/chefnero2999/OmniLLM/releases/latest)
 [![License](https://img.shields.io/badge/license-Apache%202.0-111827?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/android-9.0%2B%20(arm64--v8a)-111827?style=flat-square)](https://github.com/chefnero2999/OmniLLM/releases)
 
-[Download APK (v3.6.0)](https://github.com/chefnero2999/OmniLLM/releases/download/v3.6.0/OmniLLM-v3.6.0-release-signed.apk) · [Releases](https://github.com/chefnero2999/OmniLLM/releases) · [Support](SUPPORT.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+[Download APK (v3.7.0)](https://github.com/chefnero2999/OmniLLM/releases/download/v3.7.0/OmniLLM-v3.7.0-release-signed.apk) · [Releases](https://github.com/chefnero2999/OmniLLM/releases) · [Support](SUPPORT.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
