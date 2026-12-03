@@ -1,22 +1,22 @@
 <div align="center">
 
-# OmniLLM
+<img src="docs/banner.jpg" alt="OmniLLM Banner" width="100%" />
 
-**Local-first AI workstation and keyless cloud hub for Android.**
+<br /><br />
 
-[![Release](https://img.shields.io/badge/release-v3.8.0-111827?style=flat-square)](https://github.com/chefnero2999/OmniLLM/releases/latest)
-[![License](https://img.shields.io/badge/license-Apache%202.0-111827?style=flat-square)](LICENSE)
-[![Platform](https://img.shields.io/badge/android-9.0%2B%20(arm64--v8a)-111827?style=flat-square)](https://github.com/chefnero2999/OmniLLM/releases)
+[![Release](https://img.shields.io/badge/release-v3.8.0-B8FF3C?style=flat-square&labelColor=1F2937)](https://github.com/chefnero2999/OmniLLM/releases/latest)
+[![License](https://img.shields.io/badge/license-Apache_2.0-4F7CFF?style=flat-square&labelColor=1F2937)](LICENSE)
+[![Platform](https://img.shields.io/badge/android-9.0%2B%20(arm64--v8a)-10B981?style=flat-square&labelColor=1F2937)](https://github.com/chefnero2999/OmniLLM/releases)
 
-[Download APK (v3.8.0)](https://github.com/chefnero2999/OmniLLM/releases/download/v3.8.0/OmniLLM-v3.8.0-release-signed.apk) · [Releases](https://github.com/chefnero2999/OmniLLM/releases) · [Support](SUPPORT.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+**[Download APK (v3.8.0)](https://github.com/chefnero2999/OmniLLM/releases/download/v3.8.0/OmniLLM-v3.8.0-release-signed.apk)** · [Releases](https://github.com/chefnero2999/OmniLLM/releases) · [Support](SUPPORT.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
 ---
 
-OmniLLM runs quantized GGUF models directly on your phone via `llama.cpp` (`arm64-v8a` SIMD and Vulkan) and pairs them with a keyless cloud failover router. No accounts, no API keys, and no telemetry.
+**OmniLLM** is an Android AI workspace built for instant, zero-setup chat. Use free keyless cloud models (DeepSeek V3, Qwen 2.5, GPT-OSS, Kimi) out of the box, or load quantized GGUF weights locally via `llama.cpp` (`arm64-v8a` SIMD & Vulkan) for 100% offline inference. No accounts, no API keys, and no telemetry.
 
-Built by [chefnero2999](https://github.com/chefnero2999).
+Maintained by [chefnero2999](https://github.com/chefnero2999).
 
 ---
 
