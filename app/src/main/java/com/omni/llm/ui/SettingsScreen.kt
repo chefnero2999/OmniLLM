@@ -846,7 +846,7 @@ private fun CreditsPane() {
                 Text("chefnero2999", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Conceived, directed, and designed OmniLLM Studio — including the Obsidian Volt V3 UI system, multimodal command dock, Forge app studio workflow, and hybrid keyless routing.",
+                    "Conceived, directed, and designed OmniLLM — including the V3 UI system, multimodal command dock, Forge app workflow, and hybrid keyless routing.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 18.sp,

@@ -255,7 +255,7 @@ fun WelcomeScreen(
                     onClick = onDownloadModel,
                     shape = RoundedCornerShape(10.dp)
                 ) {
-                    Text("Enter Studio")
+                    Text("Enter OmniLLM")
                 }
             }
         }
