@@ -31,6 +31,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -83,6 +91,58 @@ fun ModelPickerSheet(
                 }
                 IconButton(onClick = onClose) {
                     Icon(Icons.Filled.Close, contentDescription = "Close picker")
+                }
+            }
+
+            // Live Keyless Cloud Provider Ping Bar
+            val scope = rememberCoroutineScope()
+            var cloudStatus by remember { mutableStateOf<String?>(null) }
+            var pinging by remember { mutableStateOf(false) }
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    cloudStatus ?: "Keyless Cloud: OVH · LLM7 · Pollinations",
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                androidx.compose.material3.TextButton(
+                    onClick = {
+                        if (pinging) return@TextButton
+                        pinging = true
+                        cloudStatus = "Pinging cloud providers…"
+                        scope.launch(Dispatchers.IO) {
+                            val endpoints = listOf(
+                                "OVH" to "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/models",
+                                "LLM7" to "https://api.llm7.io/v1/models",
+                                "Pollinations" to "https://text.pollinations.ai/models",
+                            )
+                            val results = endpoints.map { (name, urlStr) ->
+                                val t0 = System.currentTimeMillis()
+                                val ok = runCatching {
+                                    val conn = (java.net.URL(urlStr).openConnection() as java.net.HttpURLConnection).apply {
+                                        connectTimeout = 4_000
+                                        readTimeout = 4_000
+                                        requestMethod = "GET"
+                                    }
+                                    conn.responseCode in 200..499
+                                }.getOrDefault(false)
+                                val ms = System.currentTimeMillis() - t0
+                                if (ok) "$name ${ms}ms" else "$name down"
+                            }
+                            withContext(Dispatchers.Main) {
+                                pinging = false
+                                cloudStatus = results.joinToString(" · ")
+                            }
+                        }
+                    },
+                ) {
+                    Text(if (pinging) "Testing…" else "Test Cloud", fontSize = 11.sp)
                 }
             }
 

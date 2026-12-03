@@ -631,21 +631,33 @@ fun ChatScreen(
                 ) {
                     ContextMeter(state)
 
-                    // Obsidian Volt Command Dock
+                    // Smooth Deep Research step indicator
+                    androidx.compose.animation.AnimatedVisibility(visible = state.busy && state.deepWebEnabled) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
+                        ) {
+                            Row(
+                                Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                CircularProgressIndicator(Modifier.size(13.dp), strokeWidth = 2.dp)
+                                Spacer(Modifier.width(8.dp))
+                                Text("Searching web & reading sources…", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                            }
+                        }
+                    }
+
+                    // Clean Floating Composer
                     Surface(
-                        shape = RoundedCornerShape(22.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(
-                            1.dp,
-                            if (state.deepWebEnabled || state.pendingAttachments.isNotEmpty())
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
-                            else MaterialTheme.colorScheme.outline
-                        ),
+                        shape = RoundedCornerShape(24.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 12.dp, vertical = 6.dp),
                     ) {
-                        Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
+                        Column(Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
                             // Pending Uploaded Attachments Tray
                             if (state.pendingAttachments.isNotEmpty()) {
                                 Row(
@@ -664,85 +676,12 @@ fun ChatScreen(
                                 }
                             }
 
-                            // Multimodal & Mode Pills inside the Command Dock
-                            Row(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .horizontalScroll(rememberScrollState())
-                                    .padding(bottom = 6.dp),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                QuickModePill(
-                                    label = "🌐 Deep Web",
-                                    active = state.deepWebEnabled,
-                                    tint = OmniPalette.copper,
-                                    onClick = onToggleDeepWeb,
-                                )
-                                QuickModePill(
-                                    label = "📎 PDF / Code",
-                                    active = false,
-                                    tint = MaterialTheme.colorScheme.secondary,
-                                    onClick = { docPicker.launch(arrayOf("text/*", "application/pdf", "application/json", "*/*")) },
-                                )
-                                QuickModePill(
-                                    label = "📷 Vision",
-                                    active = false,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    onClick = { imagePicker.launch(arrayOf("image/*")) },
-                                )
-                                QuickModePill(
-                                    label = "⚡ Concise",
-                                    active = state.conciseMode,
-                                    tint = MaterialTheme.colorScheme.secondary,
-                                    onClick = onToggleConcise,
-                                )
-                                QuickModePill(
-                                    label = "🎙️ Voice",
-                                    active = false,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    onClick = { showVoiceOverlay = true },
-                                )
-                            }
-
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box {
-                                    Surface(
-                                        onClick = { attachMenuOpen = true },
-                                        shape = RoundedCornerShape(12.dp),
-                                        color = MaterialTheme.colorScheme.surfaceVariant,
-                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                                        modifier = Modifier.size(38.dp),
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Icon(Icons.Filled.Add, contentDescription = "Attach", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-                                        }
-                                    }
-                                    DropdownMenu(
-                                        expanded = attachMenuOpen,
-                                        onDismissRequest = { attachMenuOpen = false },
-                                    ) {
-                                        DropdownMenuItem(
-                                            text = { Text("📷 Upload Image (Vision AI)") },
-                                            onClick = {
-                                                attachMenuOpen = false
-                                                imagePicker.launch(arrayOf("image/*"))
-                                            },
-                                        )
-                                        DropdownMenuItem(
-                                            text = { Text("📄 Upload PDF / Document / Code") },
-                                            onClick = {
-                                                attachMenuOpen = false
-                                                docPicker.launch(arrayOf("text/*", "application/pdf", "application/json", "*/*"))
-                                            },
-                                        )
-                                        DropdownMenuItem(
-                                            text = { Text("🎙️ Live Voice Input") },
-                                            onClick = {
-                                                attachMenuOpen = false
-                                                showVoiceOverlay = true
-                                            },
-                                        )
-                                    }
+                                IconButton(
+                                    onClick = { attachMenuOpen = true },
+                                    modifier = Modifier.size(36.dp),
+                                ) {
+                                    Icon(Icons.Filled.Add, contentDescription = "Tools & Attach", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                                 }
 
                                 OutlinedTextField(
@@ -927,6 +866,59 @@ fun ChatScreen(
                                 }
                             }
                         }
+                    }
+                }
+            }
+
+            if (attachMenuOpen) {
+                androidx.compose.material3.ModalBottomSheet(
+                    onDismissRequest = { attachMenuOpen = false },
+                    containerColor = MaterialTheme.colorScheme.surface,
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Tools & Attachments", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(4.dp))
+                        Surface(
+                            onClick = { attachMenuOpen = false; imagePicker.launch(arrayOf("image/*")) },
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text("📷 Upload Image (Vision AI)", Modifier.padding(14.dp), fontSize = 14.sp)
+                        }
+                        Surface(
+                            onClick = { attachMenuOpen = false; docPicker.launch(arrayOf("text/*", "application/pdf", "application/json", "*/*")) },
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text("📄 Upload PDF / Document / Code", Modifier.padding(14.dp), fontSize = 14.sp)
+                        }
+                        Surface(
+                            onClick = { onToggleDeepWeb(); attachMenuOpen = false },
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (state.deepWebEnabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(if (state.deepWebEnabled) "🌐 Deep Web Search: ON" else "🌐 Deep Web Search: OFF", Modifier.padding(14.dp), fontSize = 14.sp)
+                        }
+                        Surface(
+                            onClick = { onToggleConcise(); attachMenuOpen = false },
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (state.conciseMode) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(if (state.conciseMode) "⚡ Concise Mode: ON" else "⚡ Concise Mode: OFF", Modifier.padding(14.dp), fontSize = 14.sp)
+                        }
+                        Surface(
+                            onClick = { attachMenuOpen = false; onOpenContextSheet() },
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text("🔗 Cross-Thread Context Bridge", Modifier.padding(14.dp), fontSize = 14.sp)
+                        }
+                        Spacer(Modifier.height(16.dp))
                     }
                 }
             }

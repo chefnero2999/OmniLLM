@@ -2,6 +2,18 @@
 
 All notable changes to OmniLLM are documented in this file.
 
+## [v3.8.0] — 2026-12-03
+
+### Cloud-First & Onboarding
+- **Revamped First-Launch Onboarding**: Fixed the cloud toggle exit bug and redesigned the 3-screen flow with smooth transitions and a Cloud-First default path.
+- **Live Cloud Provider Ping**: Added a 1-tap **Test Cloud** ping in `ModelPicker` showing live latency for OVH, LLM7, and Pollinations.
+
+### Workspace, Themes & Settings
+- **Clean `+` Tools Bottom Sheet**: Moved Deep Web Search, Concise Mode, Vision/PDF uploads, and Context Bridge into a single `+` modal sheet.
+- **Deep Research Step Indicator**: Smooth animated status bar when Deep Web Search is active.
+- **11 App-Wide Fonts & 11 Accents**: Replaced "Obsidian Dark" with "Midnight Dark", and expanded to 11 system font families and 11 theme accents.
+- **Backups, Export & Update Checker**: Wired Export (Markdown/JSON), AES-256-GCM Encrypted Backup, and GitHub Releases update checking in Settings.
+
 ## [v3.7.0] — 2026-12-02
 
 ### Workspace & Routing

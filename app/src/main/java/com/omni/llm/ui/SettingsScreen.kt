@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.sp
 import com.omni.llm.ui.theme.ACCENT_OPTIONS
 import com.omni.llm.ui.theme.FONT_OPTIONS
 import com.omni.llm.ui.theme.OmniPalette
+import kotlinx.coroutines.launch
 import com.omni.llm.util.Formatters
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -75,15 +76,26 @@ private data class ChangelogEntry(
 
 private val BUILD_CHANGELOGS = listOf(
     ChangelogEntry(
-        version = "v3.7.0",
-        title = "Auto Routing, Forge Jump, Update Checker & Backup UI",
-        date = "2026-12-02",
+        version = "v3.8.0",
+        title = "Cloud-First Onboarding, Tools Sheet, 11 Fonts & Live Cloud Ping",
+        date = "2026-12-03",
         badge = "LATEST",
+        notes = listOf(
+            "Revamped first-launch onboarding with smooth animations, Cloud-First defaults, and fixed the cloud toggle bug.",
+            "Added live Keyless Cloud provider ping (OVH, LLM7, Pollinations) in the Model Picker.",
+            "Replaced cluttered composer pills with a clean '+' Tools Bottom Sheet and live Deep Research status indicator.",
+            "Removed 'Obsidian' theme naming in favor of Midnight Dark, expanded to 11 app-wide fonts and 11 theme accents.",
+            "Wired real Export (JSON/Markdown), AES-256-GCM Encrypted Backup, and GitHub Update Checker in Settings.",
+        ),
+    ),
+    ChangelogEntry(
+        version = "v3.7.0",
+        title = "Auto Routing & Forge Jump",
+        date = "2026-12-02",
+        badge = "PREVIOUS",
         notes = listOf(
             "Added Smart Auto (Best) model routing in the Conversations Drawer.",
             "Added 1-tap 'Forge' jump on HTML Artifact cards to refine apps in the Forge simulator.",
-            "Added In-App Update Checker in Settings checking GitHub Releases.",
-            "Added Export (JSON/Markdown) and Encrypted Backup UI in Settings.",
         ),
     ),
     ChangelogEntry(
@@ -334,7 +346,7 @@ fun SettingsScreen(
                     SectionCard("Appearance & Typography") {
                         Text("Theme Mode", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf("system" to "System", "dark" to "Obsidian Dark", "light" to "Frost Light").forEach { (mode, label) ->
+                            listOf("system" to "System", "dark" to "Midnight Dark", "light" to "Frost Light").forEach { (mode, label) ->
                                 val selected = state.themeMode == mode
                                 if (selected) {
                                     Button(onClick = { onThemeMode(mode) }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(10.dp)) {
@@ -394,12 +406,7 @@ fun SettingsScreen(
                         ) {
                             FONT_OPTIONS.forEach { (id, label) ->
                                 val selected = state.fontFamily == id
-                                val previewFamily = when (id) {
-                                    "sans" -> FontFamily.SansSerif
-                                    "mono" -> FontFamily.Monospace
-                                    "serif" -> FontFamily.Serif
-                                    else -> FontFamily.Default
-                                }
+                                val previewFamily = com.omni.llm.ui.theme.fontFamilyFor(id)
                                 Surface(
                                     onClick = { onFontFamily(id) },
                                     shape = RoundedCornerShape(10.dp),
@@ -675,6 +682,8 @@ fun SettingsScreen(
                         }
                     }
 
+                    BackupAndUpdateCard(context = LocalContext.current)
+
                     state.info?.let {
                         Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                     }
@@ -852,6 +861,140 @@ private fun CreditsPane() {
             InfoRow("Target ABI", "arm64-v8a (SIMD + Vulkan)")
             InfoRow("App License", "Apache 2.0")
         }
+    }
+}
+
+@Composable
+private fun BackupAndUpdateCard(context: android.content.Context) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val store = remember(context) { com.omni.llm.data.ChatStore(context) }
+    var updateStatus by remember { mutableStateOf<String?>(null) }
+    var latestReleaseUrl by remember { mutableStateOf<String?>(null) }
+    var checkingUpdate by remember { mutableStateOf(false) }
+    var showEncryptDialog by remember { mutableStateOf(false) }
+    var passphrase by remember { mutableStateOf("") }
+
+    fun shareText(title: String, body: String) {
+        val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(android.content.Intent.EXTRA_SUBJECT, title)
+            putExtra(android.content.Intent.EXTRA_TEXT, body)
+        }
+        runCatching { context.startActivity(android.content.Intent.createChooser(intent, title)) }
+    }
+
+    SectionCard("Backups, Export & Updates") {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(
+                onClick = {
+                    scope.launch {
+                        val md = store.exportToMarkdown(null)
+                        shareText("OmniLLM Chats (Markdown)", md)
+                    }
+                },
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(10.dp),
+            ) { Text("Export MD", fontSize = 12.sp) }
+
+            OutlinedButton(
+                onClick = {
+                    scope.launch {
+                        val js = store.exportToJson(null)
+                        shareText("OmniLLM Chats (JSON)", js)
+                    }
+                },
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(10.dp),
+            ) { Text("Export JSON", fontSize = 12.sp) }
+        }
+
+        OutlinedButton(
+            onClick = { passphrase = ""; showEncryptDialog = true },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(10.dp),
+        ) { Text("Create Encrypted Backup (AES-256-GCM)", fontSize = 12.sp) }
+
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+
+        Button(
+            onClick = {
+                if (checkingUpdate) return@Button
+                checkingUpdate = true
+                updateStatus = "Checking GitHub Releases…"
+                scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                    val res = runCatching {
+                        val url = java.net.URL("https://api.github.com/repos/chefnero2999/OmniLLM/releases/latest")
+                        val conn = (url.openConnection() as java.net.HttpURLConnection).apply {
+                            connectTimeout = 8_000
+                            readTimeout = 8_000
+                            setRequestProperty("Accept", "application/vnd.github+json")
+                            setRequestProperty("User-Agent", "OmniLLM-Android")
+                        }
+                        val text = conn.inputStream.bufferedReader().readText()
+                        val tag = Regex("\"tag_name\"\\s*:\\s*\"([^\"]+)\"").find(text)?.groupValues?.get(1) ?: "unknown"
+                        val html = Regex("\"html_url\"\\s*:\\s*\"([^\"]+)\"").find(text)?.groupValues?.get(1)
+                        tag to html
+                    }
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                        checkingUpdate = false
+                        res.onSuccess { (tag, html) ->
+                            latestReleaseUrl = html
+                            updateStatus = if (tag == "v3.8.0") "You are on the latest release ($tag)." else "Latest on GitHub: $tag (tap below to open)"
+                        }.onFailure {
+                            updateStatus = "Update check failed: ${it.message ?: "network error"}"
+                        }
+                    }
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(10.dp),
+        ) {
+            Text(if (checkingUpdate) "Checking…" else "Check for App Updates")
+        }
+
+        updateStatus?.let { msg ->
+            Text(msg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+            latestReleaseUrl?.let { link ->
+                TextButton(onClick = {
+                    runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(link))) }
+                }) { Text("Open GitHub Release") }
+            }
+        }
+    }
+
+    if (showEncryptDialog) {
+        AlertDialog(
+            onDismissRequest = { showEncryptDialog = false },
+            title = { Text("Encrypt Backup") },
+            text = {
+                Column {
+                    Text("Enter a passphrase to encrypt all chats with AES-256-GCM:", style = MaterialTheme.typography.bodySmall)
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = passphrase,
+                        onValueChange = { passphrase = it },
+                        placeholder = { Text("Passphrase") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    enabled = passphrase.length >= 4,
+                    onClick = {
+                        val pass = passphrase.toCharArray()
+                        showEncryptDialog = false
+                        scope.launch {
+                            store.createEncryptedBackup(pass).onSuccess { bundle ->
+                                shareText("OmniLLM Encrypted Backup", bundle)
+                            }
+                        }
+                    },
+                ) { Text("Encrypt & Share") }
+            },
+            dismissButton = { TextButton(onClick = { showEncryptDialog = false }) { Text("Cancel") } },
+        )
     }
 }
 

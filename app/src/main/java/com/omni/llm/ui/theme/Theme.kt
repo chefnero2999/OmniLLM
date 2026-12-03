@@ -1,5 +1,6 @@
 package com.omni.llm.ui.theme
 
+import android.graphics.Typeface
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -12,20 +13,25 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// OmniLLM V3 "Obsidian Volt" / "Frost Volt" Theme Tokens
+// OmniLLM Studio Theme Tokens
 private val Volt = Color(0xFFB8FF3C)
 private val EmeraldLight = Color(0xFF10B981)
 private val Cobalt = Color(0xFF4F7CFF)
 private val Copper = Color(0xFFFF7A45)
 private val Rose = Color(0xFFF43F5E)
-private val GeminiPurple = Color(0xFF7B61FF)
+private val Violet = Color(0xFF8B5CF6)
+private val SkyCyan = Color(0xFF06B6D4)
+private val AmberGold = Color(0xFFF59E0B)
+private val TealMint = Color(0xFF14B8A6)
+private val IndigoGlow = Color(0xFF6366F1)
+private val CoralPink = Color(0xFFFB7185)
 private val Red = Color(0xFFFF5252)
 
-// Dark Surfaces (Obsidian)
-private val Ink = Color(0xFF07090E)
-private val Surface = Color(0xFF0E131D)
-private val SurfaceHigh = Color(0xFF151C2B)
-private val SurfaceCard = Color(0xFF111723)
+// Dark Surfaces (Midnight)
+private val Ink = Color(0xFF080A0F)
+private val Surface = Color(0xFF10141E)
+private val SurfaceHigh = Color(0xFF171E2E)
+private val SurfaceCard = Color(0xFF121824)
 
 // Light Surfaces (Frost)
 private val LightInk = Color(0xFFF4F6FA)
@@ -33,9 +39,9 @@ private val LightSurface = Color(0xFFFFFFFF)
 private val LightSurfaceHigh = Color(0xFFE7ECF5)
 
 /**
- * Named palette for static semantic highlights. Note: screens should prefer
- * `MaterialTheme.colorScheme` for backgrounds, surfaces, and primary accent so
- * Light Mode, Accent Picker, and Font Picker apply consistently across all tabs.
+ * Named palette for static semantic highlights. Screens prefer `MaterialTheme.colorScheme`
+ * for backgrounds, surfaces, and primary accent so Theme Mode, Accent Picker, and Font Picker
+ * apply consistently across all tabs.
  */
 object OmniPalette {
     val ok: Color = Volt
@@ -45,7 +51,7 @@ object OmniPalette {
     val cobalt: Color = Cobalt
     val copper: Color = Copper
     val geminiBlue: Color = Cobalt
-    val geminiPurple: Color = GeminiPurple
+    val geminiPurple: Color = Violet
     val claude: Color = Copper
     val warn: Color = Copper
     val danger: Color = Red
@@ -60,22 +66,42 @@ data class AccentOption(val id: String, val label: String, val darkPrimary: Colo
 val ACCENT_OPTIONS = listOf(
     AccentOption("volt", "Acid Volt", Volt, Color(0xFF4D7C0F)),
     AccentOption("cobalt", "Cobalt", Cobalt, Color(0xFF2563EB)),
-    AccentOption("copper", "Copper", Copper, Color(0xFFD9480F)),
+    AccentOption("cyan", "Sky Cyan", SkyCyan, Color(0xFF0891B2)),
     AccentOption("emerald", "Emerald", EmeraldLight, Color(0xFF059669)),
+    AccentOption("teal", "Teal Mint", TealMint, Color(0xFF0D9488)),
+    AccentOption("copper", "Copper", Copper, Color(0xFFD9480F)),
+    AccentOption("amber", "Amber Gold", AmberGold, Color(0xFFD97706)),
     AccentOption("rose", "Crimson Rose", Rose, Color(0xFFE11D48)),
+    AccentOption("coral", "Coral", CoralPink, Color(0xFFE11D48)),
+    AccentOption("violet", "Electric Violet", Violet, Color(0xFF7C3AED)),
+    AccentOption("indigo", "Indigo", IndigoGlow, Color(0xFF4F46E5)),
 )
 
 val FONT_OPTIONS = listOf(
     "default" to "System UI",
     "sans" to "Clean Sans",
+    "light" to "Airy Light",
+    "medium" to "Studio Medium",
+    "condensed" to "Compact Condensed",
     "mono" to "Tech Mono",
     "serif" to "Editorial Serif",
+    "serif_mono" to "Typewriter Slab",
+    "casual" to "Friendly Casual",
+    "cursive" to "Script Cursive",
+    "black" to "Bold Display",
 )
 
-private fun fontFamilyFor(id: String): FontFamily = when (id) {
+fun fontFamilyFor(id: String): FontFamily = when (id) {
     "sans" -> FontFamily.SansSerif
+    "light" -> FontFamily(Typeface.create("sans-serif-light", Typeface.NORMAL))
+    "medium" -> FontFamily(Typeface.create("sans-serif-medium", Typeface.NORMAL))
+    "condensed" -> FontFamily(Typeface.create("sans-serif-condensed", Typeface.NORMAL))
     "mono" -> FontFamily.Monospace
     "serif" -> FontFamily.Serif
+    "serif_mono" -> FontFamily(Typeface.create("serif-monospace", Typeface.NORMAL))
+    "casual" -> FontFamily(Typeface.create("casual", Typeface.NORMAL))
+    "cursive" -> FontFamily.Cursive
+    "black" -> FontFamily(Typeface.create("sans-serif-black", Typeface.NORMAL))
     else -> FontFamily.Default
 }
 
@@ -97,7 +123,7 @@ fun OmniTheme(
     val colors = if (darkTheme) {
         darkColorScheme(
             primary = accent.darkPrimary,
-            onPrimary = Color(0xFF07090E),
+            onPrimary = Color(0xFF080A0F),
             primaryContainer = accent.darkPrimary.copy(alpha = 0.18f),
             onPrimaryContainer = accent.darkPrimary,
             secondary = Cobalt,

@@ -98,10 +98,12 @@ class MainActivity : ComponentActivity() {
                         onDownloadModel = {
                             scope.launch { container.settings.setOnboardingComplete(true) }
                         },
-                        onImport = { importer.launch(arrayOf("*/*")) },
+                        onImport = {
+                            scope.launch { container.settings.setOnboardingComplete(true) }
+                            importer.launch(arrayOf("*/*"))
+                        },
                         onEnableCloud = {
                             settingsVm.setCloudEnabled(!settings.cloudFallbackEnabled)
-                            scope.launch { container.settings.setOnboardingComplete(true) }
                         },
                         cloudEnabled = settings.cloudFallbackEnabled,
                     )
