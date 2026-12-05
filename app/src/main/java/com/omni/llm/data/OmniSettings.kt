@@ -56,6 +56,10 @@ data class OmniSettings(
     val memoryEnabled: Boolean = false,
     /** JSON or delimited list of stored personal facts */
     val storedMemory: String = "",
+    /** Optional custom OpenAI-compatible LAN/Ollama endpoint URL */
+    val customEndpointUrl: String = "",
+    /** Comma-separated favorite model threadKeys */
+    val favoriteModelKeys: String = "",
 ) {
     companion object {
         const val DEFAULT_SYSTEM_PROMPT =

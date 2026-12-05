@@ -4,11 +4,11 @@
 
 <br /><br />
 
-[![Release](https://img.shields.io/badge/release-v3.8.0-B8FF3C?style=flat-square&labelColor=1F2937)](https://github.com/chefnero2999/OmniLLM/releases/latest)
+[![Release](https://img.shields.io/badge/release-v4.0.1-B8FF3C?style=flat-square&labelColor=1F2937)](https://github.com/chefnero2999/OmniLLM/releases/latest)
 [![License](https://img.shields.io/badge/license-Apache_2.0-4F7CFF?style=flat-square&labelColor=1F2937)](LICENSE)
 [![Platform](https://img.shields.io/badge/android-9.0%2B%20(arm64--v8a)-10B981?style=flat-square&labelColor=1F2937)](https://github.com/chefnero2999/OmniLLM/releases)
 
-**[Download APK (v3.8.0)](https://github.com/chefnero2999/OmniLLM/releases/download/v3.8.0/OmniLLM-v3.8.0-release-signed.apk)** · [Releases](https://github.com/chefnero2999/OmniLLM/releases) · [Obtainium-Ready](https://obtainium.imranr.dev/) · [Support](SUPPORT.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+**[Download APK (v4.0.1)](https://github.com/chefnero2999/OmniLLM/releases/download/v4.0.1/OmniLLM-v4.0.1-release-signed.apk)** · [Releases](https://github.com/chefnero2999/OmniLLM/releases) · [Obtainium-Ready](https://obtainium.imranr.dev/) · [Support](SUPPORT.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
 

@@ -2,6 +2,15 @@
 
 All notable changes to OmniLLM are documented in this file.
 
+## [v4.0.1] — 2026-12-05
+
+### Performance, UI & Workspace
+- **Edge-to-Edge Display**: Enabled `enableEdgeToEdge()` for modern full-screen status and navigation bars.
+- **45ms Streaming Token Batching**: Batches fast cloud stream UI updates in `ChatViewModel` to eliminate scroll stutter and reduce battery usage.
+- **`/` Slash Prompt Templates**: Typing `/` in the chat composer surfaces quick templates (`/summarize`, `/fix`, `/explain`, `/translate`).
+- **Code Block Word-Wrap Toggle & Streaming Cursor**: Added `Wrap`/`Scroll` toggle on code decks, pulsing `▍` cursor while streaming, tap-to-reveal word/token stats, and migrated links to `LinkAnnotation.Url`.
+- **Forge Starter Templates & Vault Cache Cleaner**: Added 1-tap project templates in Forge and a 1-tap temp/image cache cleaner in Vault.
+
 ## [v3.8.0] — 2026-12-03
 
 ### Cloud-First & Onboarding

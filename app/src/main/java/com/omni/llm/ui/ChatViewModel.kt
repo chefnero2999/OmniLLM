@@ -682,16 +682,30 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private val streamBuffer = StringBuilder()
+    private var lastStreamFlushAt: Long = 0L
+
     private fun appendToMessage(id: Long, piece: String) {
         if (streamStartedAt == 0L) streamStartedAt = System.currentTimeMillis()
         streamChars += piece.length
-        val elapsed = (System.currentTimeMillis() - streamStartedAt).coerceAtLeast(1L) / 1000.0
+        streamBuffer.append(piece)
+        val now = System.currentTimeMillis()
+        if (now - lastStreamFlushAt < 45L && streamBuffer.length < 32) return
+        flushStreamBuffer(id, now)
+    }
+
+    private fun flushStreamBuffer(id: Long, now: Long = System.currentTimeMillis()) {
+        if (streamBuffer.isEmpty()) return
+        val chunk = streamBuffer.toString()
+        streamBuffer.clear()
+        lastStreamFlushAt = now
+        val elapsed = (now - streamStartedAt).coerceAtLeast(1L) / 1000.0
         val tps = if (elapsed > 0.4) (streamChars / 3.6) / elapsed else 0.0
         _state.update { cur ->
             cur.copy(
                 lastTokensPerSec = if (tps > 0.0) tps else cur.lastTokensPerSec,
                 messages = cur.messages.map {
-                    if (it.id == id) it.copy(content = it.content + piece, tokensPerSec = tps) else it
+                    if (it.id == id) it.copy(content = it.content + chunk, tokensPerSec = tps) else it
                 }
             )
         }
@@ -700,9 +714,12 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     private fun resetStreamMeter() {
         streamStartedAt = 0L
         streamChars = 0
+        streamBuffer.clear()
+        lastStreamFlushAt = 0L
     }
 
     private fun finalizeMessage(id: Long, footer: String?) {
+        flushStreamBuffer(id)
         _state.update { cur ->
             cur.copy(messages = cur.messages.map {
                 if (it.id == id) it.copy(streaming = false, footer = footer) else it
@@ -711,6 +728,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun finishWithError(id: Long, message: String) {
+        flushStreamBuffer(id)
         _state.update { cur ->
             cur.copy(
                 busy = false,

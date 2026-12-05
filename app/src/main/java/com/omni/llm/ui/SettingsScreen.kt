@@ -76,10 +76,24 @@ private data class ChangelogEntry(
 
 private val BUILD_CHANGELOGS = listOf(
     ChangelogEntry(
+        version = "v4.0.1",
+        title = "Edge-to-Edge UI, Slash Commands, Token Batching & Forge Templates",
+        date = "2026-12-05",
+        badge = "LATEST",
+        notes = listOf(
+            "Enabled Edge-to-Edge full-screen rendering across Android system bars.",
+            "Added '/' slash command prompt templates (/summarize, /fix, /explain, /translate) in Chat.",
+            "Added 45ms streaming token batching in ChatViewModel for 60fps scroll smoothness.",
+            "Added pulsing streaming cursor (▍), code block Wrap/Scroll toggle, and tap-to-reveal message stats.",
+            "Replaced deprecated ClickableText with Compose LinkAnnotation.Url.",
+            "Added 1-tap Forge starter templates and Vault cache cleaner.",
+        ),
+    ),
+    ChangelogEntry(
         version = "v3.8.0",
         title = "Cloud-First Onboarding, Tools Sheet, 11 Fonts & Live Cloud Ping",
         date = "2026-12-03",
-        badge = "LATEST",
+        badge = "PREVIOUS",
         notes = listOf(
             "Revamped first-launch onboarding with smooth animations, Cloud-First defaults, and fixed the cloud toggle bug.",
             "Added live Keyless Cloud provider ping (OVH, LLM7, Pollinations) in the Model Picker.",

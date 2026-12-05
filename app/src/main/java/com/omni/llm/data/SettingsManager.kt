@@ -54,6 +54,8 @@ class SettingsManager(private val context: Context) {
         val promptPreset = stringPreferencesKey("prompt_preset")
         val memoryEnabled = booleanPreferencesKey("memory_enabled")
         val storedMemory = stringPreferencesKey("stored_memory")
+        val customEndpointUrl = stringPreferencesKey("custom_endpoint_url")
+        val favoriteModelKeys = stringPreferencesKey("favorite_model_keys")
     }
 
     val settings: Flow<OmniSettings> = context.dataStore.data.map { p ->
@@ -88,6 +90,8 @@ class SettingsManager(private val context: Context) {
             promptPreset = p[Keys.promptPreset] ?: "concise",
             memoryEnabled = p[Keys.memoryEnabled] ?: false,
             storedMemory = p[Keys.storedMemory] ?: "",
+            customEndpointUrl = p[Keys.customEndpointUrl] ?: "",
+            favoriteModelKeys = p[Keys.favoriteModelKeys] ?: "",
         )
     }
 
@@ -157,6 +161,8 @@ class SettingsManager(private val context: Context) {
             p[Keys.promptPreset] = next.promptPreset
             p[Keys.memoryEnabled] = next.memoryEnabled
             p[Keys.storedMemory] = next.storedMemory
+            p[Keys.customEndpointUrl] = next.customEndpointUrl
+            p[Keys.favoriteModelKeys] = next.favoriteModelKeys
         }
     }
 

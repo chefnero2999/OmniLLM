@@ -631,6 +631,26 @@ fun ChatScreen(
                 ) {
                     ContextMeter(state)
 
+                    // Slash Command Templates popup when typing "/"
+                    androidx.compose.animation.AnimatedVisibility(visible = input.startsWith("/") && !input.contains(" ")) {
+                        Row(
+                            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            listOf(
+                                "/summarize" to "Summarize the following concisely:\n",
+                                "/fix" to "Find and fix any bugs in this code:\n",
+                                "/explain" to "Explain this clearly in simple terms:\n",
+                                "/translate" to "Translate this to English naturally:\n",
+                            ).forEach { (cmd, template) ->
+                                AssistChip(
+                                    onClick = { input = template },
+                                    label = { Text(cmd, fontSize = 11.sp) },
+                                )
+                            }
+                        }
+                    }
+
                     // Smooth Deep Research step indicator
                     androidx.compose.animation.AnimatedVisibility(visible = state.busy && state.deepWebEnabled) {
                         Surface(
@@ -1244,12 +1264,16 @@ private fun TimelineSpineEntry(
             }
 
             message.footer?.let { footer ->
+                var showStats by remember { mutableStateOf(false) }
+                val words = remember(message.content) { message.content.trim().split(Regex("\\s+")).count { it.isNotEmpty() } }
+                val estTokens = remember(message.content) { (message.content.length / 3.6).toInt() }
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    footer,
+                    if (showStats) "$footer · $words words · ~$estTokens tokens" else footer,
                     fontFamily = FontFamily.Monospace,
                     fontSize = 10.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.clickable { showStats = !showStats },
                 )
             }
         }
@@ -1307,13 +1331,14 @@ private fun RichTimelineBody(
         segments.forEach { seg ->
             when (seg) {
                 is Segment.Prose -> FormattedText(
-                    text = seg.text,
+                    text = if (streaming && seg == segments.last()) "${seg.text} ▍" else seg.text,
                     color = if (isError) OmniPalette.danger else MaterialTheme.colorScheme.onBackground,
                     onOpenUrl = onOpenUrl,
                 )
                 is Segment.Code -> {
                     var showArtifact by remember { mutableStateOf(false) }
                     var showRawCode by remember { mutableStateOf(false) }
+                    var wrapCode by remember { mutableStateOf(false) }
                     val isHtml = seg.lang.equals("html", true) ||
                         seg.code.contains("<!doctype html", true) ||
                         seg.code.contains("<html", true)
@@ -1391,6 +1416,12 @@ private fun RichTimelineBody(
                                             Text("RUN LIVE", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                                         }
                                     }
+                                    Text(
+                                        if (wrapCode) "Scroll" else "Wrap",
+                                        fontSize = 10.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.clickable { wrapCode = !wrapCode },
+                                    )
                                     Row(
                                         Modifier.clickable { onCopyCode(seg.code) },
                                         verticalAlignment = Alignment.CenterVertically,
@@ -1409,7 +1440,7 @@ private fun RichTimelineBody(
                                 lineHeight = 16.sp,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .horizontalScroll(rememberScrollState())
+                                    .then(if (wrapCode) Modifier else Modifier.horizontalScroll(rememberScrollState()))
                                     .padding(10.dp),
                             )
                         }
@@ -1649,25 +1680,28 @@ private fun RenderInlineSpans(
                     is InlineSpan.Code -> withStyle(SpanStyle(fontFamily = FontFamily.Monospace, background = codeBg, color = codeColor, fontSize = 12.sp)) { append(" ${span.text} ") }
                     is InlineSpan.Math -> withStyle(SpanStyle(fontFamily = FontFamily.Monospace, color = mathColor, fontWeight = FontWeight.SemiBold)) { append(span.text) }
                     is InlineSpan.Link -> {
-                        pushStringAnnotation(tag = "URL", annotation = span.url)
-                        withStyle(SpanStyle(color = codeColor, textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)) {
-                            append(span.text)
-                        }
+                        pushLink(
+                            androidx.compose.ui.text.LinkAnnotation.Url(
+                                url = span.url,
+                                styles = androidx.compose.ui.text.TextLinkStyles(
+                                    style = SpanStyle(
+                                        color = codeColor,
+                                        textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                                    )
+                                ),
+                                linkInteractionListener = { onLinkClick(span.url) },
+                            )
+                        )
+                        append(span.text)
                         pop()
                     }
                 }
             }
         }
     }
-    androidx.compose.foundation.text.ClickableText(
+    Text(
         text = annotated,
         style = MaterialTheme.typography.bodyMedium.copy(color = color, lineHeight = 21.sp),
-        onClick = { offset ->
-            annotated.getStringAnnotations(tag = "URL", start = offset, end = offset)
-                .firstOrNull()?.let { annotation ->
-                    onLinkClick(annotation.item)
-                }
-        }
     )
 }
 

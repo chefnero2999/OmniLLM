@@ -169,6 +169,22 @@ fun ModelsScreen(
                         IconButton(onClick = onRefresh, modifier = Modifier.size(32.dp)) {
                             Icon(Icons.Filled.Refresh, contentDescription = "Refresh manifest", modifier = Modifier.size(18.dp))
                         }
+                        val vaultCtx = androidx.compose.ui.platform.LocalContext.current
+                        IconButton(
+                            onClick = {
+                                val cacheCleared = runCatching {
+                                    vaultCtx.cacheDir.listFiles()?.forEach { it.deleteRecursively() }
+                                    java.io.File(vaultCtx.filesDir, "chat_images").deleteRecursively()
+                                    true
+                                }.getOrDefault(false)
+                                if (cacheCleared) {
+                                    android.widget.Toast.makeText(vaultCtx, "Cleared image & temp cache", android.widget.Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                            modifier = Modifier.size(32.dp),
+                        ) {
+                            Icon(Icons.Filled.Delete, contentDescription = "Clean cache", modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
 

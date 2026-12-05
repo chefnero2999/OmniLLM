@@ -10,6 +10,7 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -257,6 +258,27 @@ fun AgentScreen(
             // Image mode: reuse the space for the image prompt instead of the build controls.
             Spacer(Modifier.height(4.dp))
         }
+
+        // Starter Templates
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            listOf(
+                "Pomodoro Timer" to "Build a sleek dark-mode Pomodoro timer with 25/5 min presets and audio chime",
+                "2D Space Shooter" to "Build a touch-enabled retro 2D space shooter HTML5 canvas game with score & sound effects",
+                "Notes App" to "Build a local-storage Markdown notes app with search and dark mode",
+                "Expense Tracker" to "Build an interactive personal expense tracker with category charts",
+            ).forEach { (label, template) ->
+                FilterChip(
+                    selected = false,
+                    enabled = !state.running,
+                    onClick = { onPrompt(template) },
+                    label = { Text(label, fontSize = 11.sp) },
+                )
+            }
+        }
+        Spacer(Modifier.height(6.dp))
 
         // ------------------------------------------------------------- prompt
         OutlinedTextField(
