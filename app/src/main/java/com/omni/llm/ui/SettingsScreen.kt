@@ -77,12 +77,14 @@ private data class ChangelogEntry(
 private val BUILD_CHANGELOGS = listOf(
     ChangelogEntry(
         version = "v4.1.0",
-        title = "Inline /imagine & Workspace Polish",
+        title = "Inline /imagine, Favorite Models, Scroll Pill & Custom Endpoint",
         date = "2026-12-06",
         badge = "LATEST",
         notes = listOf(
             "Added inline /imagine <prompt> command in Chat to generate Flux images directly in your thread.",
-            "Added /imagine to the '/' slash command quick-templates bar.",
+            "Added Favorite / Star Models in ModelPicker pinning your top models to the top.",
+            "Added Floating '↓ Latest' Scroll-to-Bottom pill in Chat when scrolled up.",
+            "Added Custom OpenAI-Compatible Endpoint (LAN / Ollama) configuration in Settings.",
         ),
     ),
     ChangelogEntry(
@@ -937,6 +939,28 @@ private fun BackupAndUpdateCard(context: android.content.Context) {
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(10.dp),
         ) { Text("Create Encrypted Backup (AES-256-GCM)", fontSize = 12.sp) }
+
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+
+        val epPrefs = remember(context) { context.getSharedPreferences("omni_custom_endpoint", android.content.Context.MODE_PRIVATE) }
+        var customUrl by remember { mutableStateOf(epPrefs.getString("url", "") ?: "") }
+        Text("Custom OpenAI-Compatible Endpoint (LAN / Ollama)", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(
+                value = customUrl,
+                onValueChange = { customUrl = it },
+                placeholder = { Text("http://192.168.1.10:11434/v1", fontSize = 12.sp) },
+                singleLine = true,
+                modifier = Modifier.weight(1f),
+            )
+            Button(
+                onClick = {
+                    epPrefs.edit().putString("url", customUrl.trim()).apply()
+                    android.widget.Toast.makeText(context, "Saved custom endpoint", android.widget.Toast.LENGTH_SHORT).show()
+                },
+                shape = RoundedCornerShape(10.dp),
+            ) { Text("Save", fontSize = 12.sp) }
+        }
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
 

@@ -631,6 +631,31 @@ fun ChatScreen(
                 ) {
                     ContextMeter(state)
 
+                    // Floating Scroll-to-Bottom Pill
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = listState.canScrollForward && state.messages.isNotEmpty(),
+                        modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 4.dp),
+                    ) {
+                        Surface(
+                            onClick = {
+                                drawerScope.launch {
+                                    listState.animateScrollToItem(state.messages.lastIndex)
+                                }
+                            },
+                            shape = RoundedCornerShape(999.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            shadowElevation = 4.dp,
+                        ) {
+                            Text(
+                                "↓ Latest",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                            )
+                        }
+                    }
+
                     // Slash Command Templates popup when typing "/"
                     androidx.compose.animation.AnimatedVisibility(visible = input.startsWith("/") && !input.contains(" ")) {
                         Row(

@@ -21,6 +21,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -201,7 +203,39 @@ fun ModelPickerSheet(
                 return@Column
             }
 
+            val pickerCtx = androidx.compose.ui.platform.LocalContext.current
+            val favPrefs = remember(pickerCtx) { pickerCtx.getSharedPreferences("omni_favorites", android.content.Context.MODE_PRIVATE) }
+            var favKeys by remember { mutableStateOf(favPrefs.getStringSet("keys", emptySet())?.toSet() ?: emptySet()) }
+            val toggleFav: (String) -> Unit = { key ->
+                val next = if (key in favKeys) favKeys - key else favKeys + key
+                favKeys = next
+                favPrefs.edit().putStringSet("keys", next).apply()
+            }
+
             LazyColumn(Modifier.fillMaxSize()) {
+                val favModels = ModelCatalog.models.filter { it.threadKey in favKeys && (!agentOnly || it.agentReady) }
+                if (favModels.isNotEmpty() && category == null) {
+                    item(key = "h-favorites") {
+                        Text(
+                            "★ FAVORITES",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.sp,
+                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
+                        )
+                    }
+                    items(favModels, key = { "fav-${it.threadKey}" }) { model ->
+                        ModelRow(
+                            model = model,
+                            selected = model.threadKey == selectedKey,
+                            summary = threadSummary[model.threadKey],
+                            isFavorite = true,
+                            onToggleFavorite = { toggleFav(model.threadKey) },
+                            onPick = { if (model.usable) onPick(model) },
+                        )
+                    }
+                }
                 groups.forEach { (cat, list) ->
                     item(key = "h-${cat.name}") {
                         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 2.dp)) {
@@ -225,6 +259,8 @@ fun ModelPickerSheet(
                             model = model,
                             selected = model.threadKey == selectedKey,
                             summary = threadSummary[model.threadKey],
+                            isFavorite = model.threadKey in favKeys,
+                            onToggleFavorite = { toggleFav(model.threadKey) },
                             onPick = { if (model.usable) onPick(model) },
                         )
                     }
@@ -241,6 +277,8 @@ private fun ModelRow(
     model: ModelCatalog.FreeModel,
     selected: Boolean,
     summary: com.omni.llm.data.ChatStore.Summary?,
+    isFavorite: Boolean = false,
+    onToggleFavorite: () -> Unit = {},
     onPick: () -> Unit,
 ) {
     val enabled = model.usable
@@ -302,6 +340,16 @@ private fun ModelRow(
             if (selected) {
                 Spacer(Modifier.width(8.dp))
                 Icon(Icons.Filled.Check, contentDescription = "Selected", tint = OmniPalette.ok, modifier = Modifier.size(18.dp))
+            }
+            if (enabled) {
+                IconButton(onClick = onToggleFavorite, modifier = Modifier.size(30.dp)) {
+                    Icon(
+                        if (isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
+                        contentDescription = if (isFavorite) "Unstar model" else "Star model",
+                        tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
             }
         }
     }

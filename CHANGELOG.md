@@ -4,8 +4,11 @@ All notable changes to OmniLLM are documented in this file.
 
 ## [v4.1.0] — 2026-12-06
 
-### Workspace & Commands
+### Workspace, Picker & Settings
 - **Inline `/imagine` Command**: Type `/imagine <prompt>` in normal Chat to generate Flux images directly in your conversation thread.
+- **Favorite / Star Models**: Star your top models in `ModelPicker` to pin them to a `★ FAVORITES` section at the top.
+- **Floating `↓ Latest` Pill**: Appears smoothly when you scroll up during a long reply.
+- **Custom OpenAI-Compatible Endpoint**: Configure a LAN / Ollama / LM Studio endpoint URL in Settings.
 
 ## [v4.0.1] — 2026-12-05
 
