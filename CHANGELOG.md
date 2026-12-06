@@ -2,6 +2,11 @@
 
 All notable changes to OmniLLM are documented in this file.
 
+## [v4.1.0] — 2026-12-06
+
+### Workspace & Commands
+- **Inline `/imagine` Command**: Type `/imagine <prompt>` in normal Chat to generate Flux images directly in your conversation thread.
+
 ## [v4.0.1] — 2026-12-05
 
 ### Performance, UI & Workspace

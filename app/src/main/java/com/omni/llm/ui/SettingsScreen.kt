@@ -76,10 +76,20 @@ private data class ChangelogEntry(
 
 private val BUILD_CHANGELOGS = listOf(
     ChangelogEntry(
+        version = "v4.1.0",
+        title = "Inline /imagine & Workspace Polish",
+        date = "2026-12-06",
+        badge = "LATEST",
+        notes = listOf(
+            "Added inline /imagine <prompt> command in Chat to generate Flux images directly in your thread.",
+            "Added /imagine to the '/' slash command quick-templates bar.",
+        ),
+    ),
+    ChangelogEntry(
         version = "v4.0.1",
         title = "Edge-to-Edge UI, Slash Commands, Token Batching & Forge Templates",
         date = "2026-12-05",
-        badge = "LATEST",
+        badge = "PREVIOUS",
         notes = listOf(
             "Enabled Edge-to-Edge full-screen rendering across Android system bars.",
             "Added '/' slash command prompt templates (/summarize, /fix, /explain, /translate) in Chat.",

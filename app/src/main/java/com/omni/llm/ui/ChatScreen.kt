@@ -638,6 +638,7 @@ fun ChatScreen(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             listOf(
+                                "/imagine" to "/imagine ",
                                 "/summarize" to "Summarize the following concisely:\n",
                                 "/fix" to "Find and fix any bugs in this code:\n",
                                 "/explain" to "Explain this clearly in simple terms:\n",

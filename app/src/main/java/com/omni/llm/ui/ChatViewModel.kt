@@ -372,6 +372,24 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     fun send(text: String) {
         val trimmed = text.trim()
+        if (trimmed.startsWith("/imagine ", ignoreCase = true) && !_state.value.busy) {
+            val imgPrompt = trimmed.substringAfter(" ").trim()
+            if (imgPrompt.isNotEmpty()) {
+                val encoded = java.net.URLEncoder.encode(imgPrompt, "UTF-8")
+                val imageUrl = "https://image.pollinations.ai/prompt/$encoded?nologo=true"
+                val userMsg = Message(id = nextId.incrementAndGet(), role = "user", content = trimmed)
+                val botMsg = Message(
+                    id = nextId.incrementAndGet(),
+                    role = "assistant",
+                    content = "Generated image for **$imgPrompt**:\n\n[Open Generated Image]($imageUrl)",
+                    modelName = "Pollinations Flux",
+                    footer = "cloud · pollinations/flux",
+                )
+                _state.update { it.copy(messages = it.messages + userMsg + botMsg) }
+                persist()
+                return
+            }
+        }
         val attached = _state.value.pendingAttachments
         if ((trimmed.isEmpty() && attached.isEmpty()) || _state.value.busy) return
 
