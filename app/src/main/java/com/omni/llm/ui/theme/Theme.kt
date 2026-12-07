@@ -2,11 +2,13 @@ package com.omni.llm.ui.theme
 
 import android.graphics.Typeface
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -78,37 +80,25 @@ val ACCENT_OPTIONS = listOf(
 )
 
 val FONT_OPTIONS = listOf(
-    "default" to "System UI",
-    "sans" to "Clean Sans",
-    "light" to "Airy Light",
-    "medium" to "Studio Medium",
-    "condensed" to "Compact Condensed",
-    "mono" to "Tech Mono",
-    "serif" to "Editorial Serif",
-    "serif_mono" to "Typewriter Slab",
-    "casual" to "Friendly Casual",
-    "cursive" to "Script Cursive",
+    "default" to "System",
     "black" to "Bold Display",
+    "sans" to "Clean Sans",
+    "medium" to "Studio Medium",
+    "serif" to "Editorial Serif",
 )
 
 fun fontFamilyFor(id: String): FontFamily = when (id) {
-    "sans" -> FontFamily.SansSerif
-    "light" -> FontFamily(Typeface.create("sans-serif-light", Typeface.NORMAL))
-    "medium" -> FontFamily(Typeface.create("sans-serif-medium", Typeface.NORMAL))
-    "condensed" -> FontFamily(Typeface.create("sans-serif-condensed", Typeface.NORMAL))
-    "mono" -> FontFamily.Monospace
-    "serif" -> FontFamily.Serif
-    "serif_mono" -> FontFamily(Typeface.create("serif-monospace", Typeface.NORMAL))
-    "casual" -> FontFamily(Typeface.create("casual", Typeface.NORMAL))
-    "cursive" -> FontFamily.Cursive
     "black" -> FontFamily(Typeface.create("sans-serif-black", Typeface.NORMAL))
+    "sans" -> FontFamily.SansSerif
+    "medium" -> FontFamily(Typeface.create("sans-serif-medium", Typeface.NORMAL))
+    "serif" -> FontFamily.Serif
     else -> FontFamily.Default
 }
 
 @Composable
 fun OmniTheme(
     themeMode: String = "system",
-    accentId: String = "volt",
+    accentId: String = "rose",
     fontId: String = "default",
     content: @Composable () -> Unit,
 ) {
@@ -175,6 +165,7 @@ fun OmniTheme(
     MaterialTheme(
         colorScheme = colors,
         typography = typography,
-        content = content,
-    )
+    ) {
+        CompositionLocalProvider(LocalTextStyle provides typography.bodyMedium, content = content)
+    }
 }

@@ -48,12 +48,12 @@ data class OmniSettings(
      */
     val unrestrictedMode: Boolean = true,
     val themeMode: String = "system", // "dark" | "light" | "system"
-    val accentColor: String = "volt", // "volt" | "cobalt" | "copper" | "emerald" | "rose"
-    val fontFamily: String = "default", // "default" | "sans" | "mono" | "serif"
+    val accentColor: String = "rose", // "rose" | "volt" | "cobalt" | "copper" | "emerald"
+    val fontFamily: String = "default", // "default" | "black" | "sans" | "medium" | "serif"
     /** Prompt preset id ("concise", "creative", "coding", or custom name) */
     val promptPreset: String = "concise",
     /** Optional local fact memory: off by default */
-    val memoryEnabled: Boolean = false,
+    val memoryEnabled: Boolean = true,
     /** JSON or delimited list of stored personal facts */
     val storedMemory: String = "",
     /** Optional custom OpenAI-compatible LAN/Ollama endpoint URL */

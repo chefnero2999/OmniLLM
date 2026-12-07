@@ -103,6 +103,16 @@ fun AgentScreen(
     onDismissImageError: () -> Unit,
     onOpenFiles: (String) -> Unit,
     onCloseFiles: () -> Unit,
+    onToggleSwarmMode: () -> Unit = {},
+    onTogglePlanMode: () -> Unit = {},
+    onToggleAutoHeal: () -> Unit = {},
+    onSetViewportMode: (String) -> Unit = {},
+    chatState: ChatViewModel.UiState? = null,
+    onStartDuel: (String) -> Unit = {},
+    onStopDuel: () -> Unit = {},
+    onVoteArena: (String) -> Unit = {},
+    onRunStudio: (String, String, Float, Float, Int) -> Unit = { _, _, _, _, _ -> },
+    onStopStudio: () -> Unit = {},
     onOpenFile: (ProjectFile) -> Unit,
     onCloseFile: () -> Unit,
     onBeginEdit: () -> Unit,
@@ -259,27 +269,6 @@ fun AgentScreen(
             Spacer(Modifier.height(4.dp))
         }
 
-        // Starter Templates
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            listOf(
-                "Pomodoro Timer" to "Build a sleek dark-mode Pomodoro timer with 25/5 min presets and audio chime",
-                "2D Space Shooter" to "Build a touch-enabled retro 2D space shooter HTML5 canvas game with score & sound effects",
-                "Notes App" to "Build a local-storage Markdown notes app with search and dark mode",
-                "Expense Tracker" to "Build an interactive personal expense tracker with category charts",
-            ).forEach { (label, template) ->
-                FilterChip(
-                    selected = false,
-                    enabled = !state.running,
-                    onClick = { onPrompt(template) },
-                    label = { Text(label, fontSize = 11.sp) },
-                )
-            }
-        }
-        Spacer(Modifier.height(6.dp))
-
         // ------------------------------------------------------------- prompt
         OutlinedTextField(
             value = state.prompt,
@@ -350,7 +339,8 @@ fun AgentScreen(
             listOf(
                 "⚡ Activity" to state.log.size,
                 "📱 Simulator" to state.fileCount,
-                "🎨 Image Fleet" to state.images.size,
+                "⚔️ Arena" to 0,
+                "🎛️ Studio" to 0,
             ).forEachIndexed { i, (label, count) ->
                 QuickModePill(
                     label = label + if (i == 1 && count > 0) " · $count" else "",
@@ -376,7 +366,21 @@ fun AgentScreen(
                     onBuild()
                     pane = 0
                 }
-                else -> ImagePane(state, onImagePrompt, onSelectImageModel, onGenerateImage, onDismissImageError)
+                2 -> if (chatState != null) {
+                    ArenaDuelScreen(
+                        state = chatState,
+                        onStartDuel = onStartDuel,
+                        onStopDuel = onStopDuel,
+                        onVote = onVoteArena,
+                    )
+                }
+                else -> if (chatState != null) {
+                    AiStudioCanvasScreen(
+                        state = chatState,
+                        onRunInference = onRunStudio,
+                        onStopInference = onStopStudio,
+                    )
+                }
             }
         }
 
@@ -480,26 +484,66 @@ private fun ActivityPane(state: AgentViewModel.UiState) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Row(
-                    Modifier.clickable {
-                        val fullLog = state.log.joinToString("\n") { it.text }
-                        clipboard.setText(androidx.compose.ui.text.AnnotatedString(fullLog))
-                        android.widget.Toast.makeText(context, "Log copied to clipboard", android.widget.Toast.LENGTH_SHORT).show()
-                    },
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(
-                        Icons.Filled.ContentCopy,
-                        contentDescription = "Copy Log",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(13.dp),
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        "Copy Log",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontSize = 10.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    if (state.activeSlug != null && state.fileCount > 0) {
+                        Row(
+                            Modifier.clickable {
+                                val root = File(context.filesDir, "projects/${state.activeSlug}")
+                                val bundle = if (root.exists()) {
+                                    root.walkTopDown()
+                                        .filter { it.isFile && !it.name.startsWith(".") }
+                                        .sortedBy { it.relativeTo(root).path }
+                                        .joinToString("\n\n") { f ->
+                                            val rel = f.relativeTo(root).path.replace('\\', '/')
+                                            "=== $rel ===\n${runCatching { f.readText() }.getOrDefault("")}"
+                                        }
+                                } else ""
+                                if (bundle.isNotBlank()) {
+                                    clipboard.setText(androidx.compose.ui.text.AnnotatedString(bundle))
+                                    android.widget.Toast.makeText(context, "Copied ${state.fileCount} file(s)", android.widget.Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                Icons.Filled.ContentCopy,
+                                contentDescription = "Copy Files",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(13.dp),
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                "Copy Files",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 10.sp,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
+                    Row(
+                        Modifier.clickable {
+                            val fullLog = state.log.joinToString("\n") { it.text }
+                            clipboard.setText(androidx.compose.ui.text.AnnotatedString(fullLog))
+                            android.widget.Toast.makeText(context, "Log copied to clipboard", android.widget.Toast.LENGTH_SHORT).show()
+                        },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            Icons.Filled.ContentCopy,
+                            contentDescription = "Copy Log",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(13.dp),
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            "Copy Log",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontSize = 10.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }

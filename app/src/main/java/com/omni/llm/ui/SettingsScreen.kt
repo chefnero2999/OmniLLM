@@ -76,10 +76,23 @@ private data class ChangelogEntry(
 
 private val BUILD_CHANGELOGS = listOf(
     ChangelogEntry(
+        version = "v4.2.0",
+        title = "Chat & Forge Realignment, Crimson Rose Default, & Global Typography",
+        date = "2026-12-07",
+        badge = "LATEST",
+        notes = listOf(
+            "Renamed Workspace to Chat and Core to Settings, with Web Search, Concise Mode, and Context Reading enabled by default.",
+            "Moved Arena Duel and AI Studio directly into the Forge tab, removed Image Fleet and floating starter chips, and added one-tap Copy Files.",
+            "Removed the 'Needs an account' section from Model Picker.",
+            "Simplified Typography to System (default), Bold Display, Clean Sans, Studio Medium, and Editorial Serif enforced app-wide.",
+            "Set Crimson Rose as the default accent color, removed Midnight theme mode, and polished Privacy & Honesty wording and alignment.",
+        ),
+    ),
+    ChangelogEntry(
         version = "v4.1.0",
         title = "Inline /imagine, Favorite Models, Scroll Pill & Custom Endpoint",
         date = "2026-12-06",
-        badge = "LATEST",
+        badge = "PREVIOUS",
         notes = listOf(
             "Added inline /imagine <prompt> command in Chat to generate Flux images directly in your thread.",
             "Added Favorite / Star Models in ModelPicker pinning your top models to the top.",
@@ -372,7 +385,7 @@ fun SettingsScreen(
                     SectionCard("Appearance & Typography") {
                         Text("Theme Mode", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf("system" to "System", "dark" to "Midnight Dark", "light" to "Frost Light").forEach { (mode, label) ->
+                            listOf("system" to "System", "light" to "Frost Light").forEach { (mode, label) ->
                                 val selected = state.themeMode == mode
                                 if (selected) {
                                     Button(onClick = { onThemeMode(mode) }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(10.dp)) {
@@ -1048,39 +1061,45 @@ private fun BackupAndUpdateCard(context: android.content.Context) {
 
 @Composable
 private fun PrivacyPane() {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Card(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, OmniPalette.ok.copy(alpha = 0.5f)),
+            border = BorderStroke(1.dp, OmniPalette.ok.copy(alpha = 0.45f)),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Column(Modifier.padding(16.dp)) {
-                Text("🛡️ PRIVACY & NETWORK TRANSPARENCY", fontFamily = FontFamily.Monospace, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = OmniPalette.ok)
-                Spacer(Modifier.height(6.dp))
-                Text("Zero Telemetry. Zero Accounts. Zero Hidden Trackers.", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(4.dp))
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "When running in Local Mode (offline GGUF model), 100% of inference runs on your device CPU/GPU and zero bytes leave your phone. " +
-                        "When you opt-in to Keyless Cloud, requests only route to the verified endpoints below:",
+                    "Privacy & Network Transparency",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = OmniPalette.ok,
+                )
+                Text(
+                    "No accounts, no analytics, and no hidden trackers.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    "Local GGUF models run 100% offline on your device. When you use Keyless Cloud, requests are sent only to the endpoints listed below.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    lineHeight = 18.sp,
+                    lineHeight = 19.sp,
                 )
             }
         }
 
-        SectionCard("Exact Remote Endpoints Used") {
-            InfoRow("OVHcloud AI Endpoints", "https://*.endpoints.kepler.ai.cloud.ovh.net (DeepSeek V3/V4.1, Qwen 2.5 32B)")
-            InfoRow("LLM7 Gateway", "https://api.llm7.io/v1 (GPT-OSS, Kimi K2.7, Codestral)")
-            InfoRow("Pollinations AI", "https://text.pollinations.ai / https://image.pollinations.ai (Flux, Sana, Fallback text)")
-            InfoRow("Live Deep Web Search", "https://html.duckduckgo.com / https://text.pollinations.ai (User-initiated web grounding)")
-            InfoRow("Model Vault Downloads", "https://huggingface.co (Direct GGUF model downloads)")
+        SectionCard("Remote Endpoints") {
+            InfoRow("OVHcloud AI", "https://*.endpoints.kepler.ai.cloud.ovh.net")
+            InfoRow("LLM7 Gateway", "https://api.llm7.io/v1")
+            InfoRow("Pollinations AI", "https://text.pollinations.ai & image.pollinations.ai")
+            InfoRow("Web Search", "https://html.duckduckgo.com (user-initiated)")
+            InfoRow("Model Vault", "https://huggingface.co (direct GGUF downloads)")
         }
 
-        SectionCard("Client Security Guarantees") {
-            InfoRow("Cleartext HTTP", "Disabled app-wide via network_security_config.xml")
-            InfoRow("Local Storage", "Isolated app sandbox (filesDir/chats)")
-            InfoRow("Analytics / Crash SDKs", "None. Zero third-party telemetry SDKs included.")
+        SectionCard("Security Guarantees") {
+            InfoRow("Cleartext HTTP", "Disabled app-wide")
+            InfoRow("Local Storage", "Isolated app sandbox")
+            InfoRow("Telemetry SDKs", "None included")
         }
     }
 }

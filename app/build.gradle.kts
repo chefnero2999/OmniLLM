@@ -22,8 +22,8 @@ android {
             ?: System.getenv("OMNI_VERSION_CODE")
         val vnProp = (project.findProperty("omni.versionName") as String?)
             ?: System.getenv("OMNI_VERSION_NAME")
-        versionCode = vcProp?.toIntOrNull() ?: 35
-        versionName = vnProp ?: "3.4.0"
+        versionCode = vcProp?.toIntOrNull() ?: 42
+        versionName = vnProp ?: "4.2.0"
 
         // Referenced by ModelsManifest.kt. Point this at a static host (GitHub Pages, Cloudflare)
         // to refresh the model list without shipping an update. The bundled asset is used when

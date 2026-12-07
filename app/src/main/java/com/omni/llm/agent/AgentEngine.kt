@@ -56,7 +56,33 @@ class AgentEngine(
         ANDROID("Android app (Kotlin)", "Real Gradle source. Exported as a zip; cannot compile on-device."),
     }
 
-    data class Step(val kind: Kind, val detail: String, val ok: Boolean = true) {
+    enum class ForgeRole(val label: String) {
+        SOLO("Solo"),
+        ARCHITECT("Architect"),
+        BUILDER("Builder"),
+        CRITIC("Critic"),
+        HEALER("Healer"),
+    }
+
+    data class StudioConfig(
+        val systemPromptPreset: String = "Default",
+        val customSystemPrompt: String = "",
+        val temperature: Float = 0.7f,
+        val maxTokens: Int = 4096,
+        val thinkingEnabled: Boolean = true,
+        val swarmMode: Boolean = false,
+        val planOnly: Boolean = false,
+    )
+
+    data class Step(
+        val kind: Kind,
+        val detail: String,
+        val ok: Boolean = true,
+        val path: String? = null,
+        val diffSummary: String? = null,
+        val modelId: String? = null,
+        val role: ForgeRole = ForgeRole.SOLO,
+    ) {
         enum class Kind { THOUGHT, WRITE, DELETE, LIST, READ, FETCH, FINISH, ERROR, WAIT, SWITCH }
     }
 
@@ -574,7 +600,7 @@ class AgentEngine(
         private const val MAX_FILE_CHARS = 200_000
         private const val MAX_FETCH_BYTES = 3 * 1024 * 1024
         private const val MAX_TRANSCRIPT = 14
-        private const val MAX_MODEL_SWITCHES = 5
+        private const val MAX_MODEL_SWITCHES = 10
 
         private const val NUDGE =
             "That reply had no tool call in it. Reply with ONLY a ```tool block containing one " +

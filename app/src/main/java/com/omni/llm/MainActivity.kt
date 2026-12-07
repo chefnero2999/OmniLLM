@@ -126,10 +126,10 @@ class MainActivity : ComponentActivity() {
 private data class Tab(val label: String, val icon: ImageVector)
 
 private val tabs = listOf(
-    Tab("Workspace", Icons.AutoMirrored.Filled.Chat),
+    Tab("Chat", Icons.AutoMirrored.Filled.Chat),
     Tab("Forge", Icons.Filled.Build),
     Tab("Vault", Icons.Filled.Storage),
-    Tab("Core", Icons.Filled.Settings),
+    Tab("Settings", Icons.Filled.Settings),
 )
 
 @Composable
@@ -243,6 +243,12 @@ private fun OmniShell(
                     onAskDelete = agentVm::askDelete,
                     onDismissDelete = agentVm::dismissDelete,
                     onConfirmDelete = agentVm::confirmDelete,
+                    chatState = chatState,
+                    onStartDuel = chatVm::startArenaDuel,
+                    onStopDuel = chatVm::stopArenaDuel,
+                    onVoteArena = chatVm::voteArena,
+                    onRunStudio = chatVm::runStudioInference,
+                    onStopStudio = chatVm::stopStudioInference,
                     onExport = {
                         val targetSlug = agentState.filesSlug ?: agentState.activeSlug
                         if (targetSlug != null) {

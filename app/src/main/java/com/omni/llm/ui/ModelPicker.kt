@@ -184,10 +184,11 @@ fun ModelPickerSheet(
             } else ModelCatalog.byCategory()
 
             val groups = ordered
+                .filter { (c, _) -> c != ModelCatalog.Category.LOCKED }
                 .map { (c, list) ->
                     c to list.filter { m ->
                         (category == null || m.category == category) &&
-                            (!agentOnly || m.agentReady || m.category == ModelCatalog.Category.LOCKED)
+                            (!agentOnly || m.agentReady)
                     }
                 }
                 .filter { it.second.isNotEmpty() }

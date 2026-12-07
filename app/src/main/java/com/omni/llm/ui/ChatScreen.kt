@@ -601,8 +601,6 @@ fun ChatScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         QuickModePill("Timeline", active = hubMode == 0, tint = MaterialTheme.colorScheme.primary, onClick = { hubMode = 0 })
-                        QuickModePill("⚔️ Arena Duel", active = hubMode == 1, tint = OmniPalette.copper, onClick = { hubMode = 1 })
-                        QuickModePill("🎛️ Studio", active = hubMode == 2, tint = MaterialTheme.colorScheme.secondary, onClick = { hubMode = 2 })
                         if (hubMode == 0 && state.messages.isNotEmpty()) {
                             QuickModePill("+ New", active = false, tint = MaterialTheme.colorScheme.primary, onClick = onAskClear)
                             QuickModePill("📤 Export", active = false, tint = MaterialTheme.colorScheme.onSurfaceVariant, onClick = {
@@ -794,19 +792,7 @@ fun ChatScreen(
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            when (hubMode) {
-                1 -> ArenaDuelScreen(
-                    state = state,
-                    onStartDuel = onStartDuel,
-                    onStopDuel = onStopDuel,
-                    onVote = onVoteArena,
-                )
-                2 -> AiStudioCanvasScreen(
-                    state = state,
-                    onRunInference = onRunStudio,
-                    onStopInference = onStopStudio,
-                )
-                else -> Column(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize()) {
                     state.banner?.let { banner ->
                         Card(
                             colors = CardDefaults.cardColors(containerColor = OmniPalette.copper.copy(alpha = 0.16f)),
@@ -884,26 +870,6 @@ fun ChatScreen(
                             }
                             if (!state.busy && displayMessages.any { it.role == "assistant" } && state.filteredMessages == null) {
                                 item {
-                                    Row(
-                                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    ) {
-                                        listOf("Make it shorter", "Explain simply", "Continue").forEach { chip ->
-                                            AssistChip(
-                                                onClick = {
-                                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                                    onSend(chip)
-                                                },
-                                                label = { Text(chip, fontSize = 11.sp) },
-                                            )
-                                        }
-                                        if (state.messages.size > 6) {
-                                            AssistChip(
-                                                onClick = onCompressContext,
-                                                label = { Text("Compress thread", fontSize = 11.sp) },
-                                            )
-                                        }
-                                    }
                                     TextButton(onClick = onRegenerate, modifier = Modifier.fillMaxWidth()) {
                                         Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.secondary)
                                         Spacer(Modifier.width(6.dp))
@@ -914,7 +880,6 @@ fun ChatScreen(
                         }
                     }
                 }
-            }
 
             if (attachMenuOpen) {
                 androidx.compose.material3.ModalBottomSheet(
@@ -1072,7 +1037,7 @@ private fun EmptyStateV3(
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            "Attach images, PDFs, or code below · Toggle Deep Web for cited live answers · Switch to Arena or Studio anytime.",
+            "Attach images, PDFs, or code below · Web Search and Concise Mode are active by default.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

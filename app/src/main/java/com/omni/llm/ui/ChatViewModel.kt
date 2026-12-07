@@ -124,8 +124,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         val activePersonaId: String = "default",
 
         // ---- Multimodal Workspace Controls --------------------------------------------------
-        val deepWebEnabled: Boolean = false,
-        val conciseMode: Boolean = false,
+        val deepWebEnabled: Boolean = true,
+        val conciseMode: Boolean = true,
         val pendingAttachments: List<Attachment> = emptyList(),
 
         // ---- Arena Duel (real parallel inference) -------------------------------------------

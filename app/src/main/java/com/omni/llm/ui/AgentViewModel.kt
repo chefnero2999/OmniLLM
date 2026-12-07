@@ -73,6 +73,16 @@ class AgentViewModel(app: Application) : AndroidViewModel(app) {
         val imagePrompt: String = "",
         val selectedImageModel: String = com.omni.llm.data.KeylessCloudRouter.ImageModels.DEFAULT,
         val imageBusy: Boolean = false,
+
+        // ---- Forge v5 studio & telemetry ----------------------------------------------------
+        val studioConfig: AgentEngine.StudioConfig = AgentEngine.StudioConfig(),
+        val studioSheetOpen: Boolean = false,
+        val activeRole: AgentEngine.ForgeRole = AgentEngine.ForgeRole.SOLO,
+        val consoleLogs: List<String> = emptyList(),
+        val autoHealEnabled: Boolean = true,
+        val viewportMode: String = "Mobile",
+        val showMissionControl: Boolean = true,
+        val contextPercent: Int = 0,
         val images: List<GeneratedImage> = emptyList(),
         val imageError: String? = null,
     )
@@ -532,5 +542,41 @@ class AgentViewModel(app: Application) : AndroidViewModel(app) {
             n++
         }
         return candidate
+    }
+
+    // ---- Forge v5 studio actions ------------------------------------------------------------
+
+    fun toggleSwarmMode() {
+        _state.update { it.copy(studioConfig = it.studioConfig.copy(swarmMode = !it.studioConfig.swarmMode)) }
+    }
+
+    fun togglePlanMode() {
+        _state.update { it.copy(studioConfig = it.studioConfig.copy(planOnly = !it.studioConfig.planOnly)) }
+    }
+
+    fun toggleAutoHeal() {
+        _state.update { it.copy(autoHealEnabled = !it.autoHealEnabled) }
+    }
+
+    fun setViewportMode(mode: String) {
+        _state.update { it.copy(viewportMode = mode) }
+    }
+
+    fun toggleStudioSheet(open: Boolean) {
+        _state.update { it.copy(studioSheetOpen = open) }
+    }
+
+    fun updateStudioConfig(config: AgentEngine.StudioConfig) {
+        _state.update { it.copy(studioConfig = config) }
+    }
+
+    fun appendConsoleLog(entry: String) {
+        _state.update { st ->
+            st.copy(consoleLogs = (st.consoleLogs + entry).takeLast(120))
+        }
+    }
+
+    fun clearConsoleLogs() {
+        _state.update { it.copy(consoleLogs = emptyList()) }
     }
 }
