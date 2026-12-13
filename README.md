@@ -1,88 +1,71 @@
 <div align="center">
 
-<img src="docs/banner.jpg" alt="OmniLLM Banner" width="100%" />
+# OmniLLM
 
-<br /><br />
+**Private, Zero-Account AI Workspace for Android**  
+Run local GGUF models 100% offline with `llama.cpp` or route seamlessly across keyless cloud models — no sign-up, no tracking, no mandatory API keys.
 
-[![Release](https://img.shields.io/badge/release-v4.1.0-B8FF3C?style=flat-square&labelColor=1F2937)](https://github.com/chefnero2999/OmniLLM/releases/latest)
-[![License](https://img.shields.io/badge/license-Apache_2.0-4F7CFF?style=flat-square&labelColor=1F2937)](LICENSE)
-[![Platform](https://img.shields.io/badge/android-9.0%2B%20(arm64--v8a)-10B981?style=flat-square&labelColor=1F2937)](https://github.com/chefnero2999/OmniLLM/releases)
+[![Latest Release](https://img.shields.io/github/v/release/chefnero2999/OmniLLM?style=for-the-badge&color=E11D48)](https://github.com/chefnero2999/OmniLLM/releases/latest)
+[![Platform](https://img.shields.io/badge/Android-9.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/chefnero2999/OmniLLM/releases)
+[![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 
-**[Download APK (v4.1.0)](https://github.com/chefnero2999/OmniLLM/releases/download/v4.1.0/OmniLLM-v4.1.0-release-signed.apk)** · [Releases](https://github.com/chefnero2999/OmniLLM/releases) · [Obtainium-Ready](https://obtainium.imranr.dev/) · [Support](SUPPORT.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+[Download Signed APK](https://github.com/chefnero2999/OmniLLM/releases/latest) · [Report a Bug](https://github.com/chefnero2999/OmniLLM/issues)
 
 </div>
 
 ---
 
-**OmniLLM** is an Android AI workspace built for instant, zero-setup chat. Use free keyless cloud models (DeepSeek V3, Qwen 2.5, GPT-OSS, Kimi) out of the box, or load quantized GGUF weights locally via `llama.cpp` (`arm64-v8a` SIMD & Vulkan) for 100% offline inference. No accounts, no API keys, and no telemetry.
+## ✨ Why OmniLLM?
 
-Maintained by [chefnero2999](https://github.com/chefnero2999).
+Most AI apps force you into accounts, subscriptions, telemetry, or cloud-only lock-in. **OmniLLM** gives you a complete, Material 3 AI workstation on your phone:
 
----
-
-## Screenshots
-
-| Workspace | Forge | Vault | Settings |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/workspace.png" width="190" alt="Workspace" /> | <img src="docs/screenshots/forge.png" width="190" alt="Forge" /> | <img src="docs/screenshots/vault.png" width="190" alt="Vault" /> | <img src="docs/screenshots/core.png" width="190" alt="Settings" /> |
+- **100% Offline Local Inference**: Download or import `.gguf` models directly in **Vault** and run them on-device via `llama.cpp` with configurable threads, GPU layers, flash attention, and Q8 KV cache.
+- **Zero-Key Cloud Routing**: Built-in keyless cloud routing with live provider health probes, automatic rate-limit backoff, and optional **BYOK** (Groq, Gemini, OpenRouter) slots.
+- **Strict Offline Mode**: One tap in **Settings → Providers** blocks all outbound network requests.
 
 ---
 
-## Features
+## 🚀 Key Features
 
-### Workspace & Conversations
-- **Conversations Drawer**: Swipe from the left edge or tap the menu icon to manage model-isolated threads. Pin, rename, duplicate, or delete conversations, and search across all saved threads on disk.
-- **Personas**: Switch between Default, Coder, Tutor, and Creative system prompts directly from the drawer.
-- **Markdown & Math**: Native Jetpack Compose parser for headings, blockquotes, lists, tables, inline/display math (`$...$`, `$$...$$`), and confirmation-guarded external links.
-- **Artifact Cards & Code Blocks**: HTML/JS outputs collapse into tappable preview cards with a raw-code toggle. Code blocks include lightweight syntax highlighting for Kotlin, Python, JavaScript, and HTML.
-- **Edit Branching & Stream Recovery**: Editing an earlier prompt keeps previous branches accessible (`1/2`), and interrupted network streams preserve partial responses with a retry button.
+### 💬 Chat, Voice & Mind-Maps
+- **OmniLive Voice Mode**: Type `/` in Chat and tap **`/live`** for a full-screen pulsing-orb voice conversation.
+- **Interactive Mind-Map Explorer**: Tap **`Map`** on any AI reply to browse headings and key points as a tappable tree — tap any node to expand it.
+- **Slash Workflows**: Type `/` for **`/imagine`**, **`/research`**, **`/catchup`** (summarizes clipboard into Key Takeaways & Action Items), **`/podcast`** (2-voice Host & Guest script), **`/summarize`**, **`/fix`**, **`/explain`**, and **`/translate`**.
+- **20+ Personas & Share Codes**: Curated built-in personas, persona-aware starter cards, custom persona creator, and `OMNI-PERSONA:` share codes.
+- **3-Theme PNG Share Cards**: Long-press any reply to export it as a styled image card, save to Vault Snippets, pin a memory fact, edit & branch, or read aloud.
 
-### Forge (Autonomous Builder)
-- **Sandboxed Tool Loop**: 24-turn agent loop with isolated file read/write/delete operations and `fetch_url` web grounding.
-- **Live WebView Simulator**: Run generated HTML/JS apps on-device with one-tap console error self-healing.
-- **ZIP Export**: Package any project into a POSIX-compliant `.zip` archive.
+### ⚡ Interactive Canvas & Mini-Apps
+- **Live HTML & SVG Previewer**: Tap **`Open ›`** on any HTML/CSS/JS or SVG code block to run it in a sandboxed interactive preview.
+- **Live Tweak Bar**: Iterate on generated apps directly inside the preview (*"make it dark mode"*, *"add a reset button"*).
+- **Pinned Mini-Apps**: Tap the **Pin** icon in Live Preview to save any generated tool to **Vault → Mini-Apps** for instant offline reuse.
 
-### Dual Execution Engine
-| Mode | Runtime / Providers | Details |
-| :--- | :--- | :--- |
-| **Local** | `llama.cpp` (`arm64-v8a` SIMD + Vulkan) | Runs completely offline. Model downloads are verified via SHA-256. |
-| **Keyless Cloud** | OVHcloud, LLM7, Pollinations | Automatic rate-limit failover across DeepSeek, Qwen, GPT-OSS, Flux, and Sana. |
+### 📚 On-Device RAG Knowledge Base & Vault
+- **OmniVault Docs (RAG)**: Import `.pdf`, `.txt`, `.md`, `.json`, or code files in **Vault → Docs (RAG)** for local chunking, retrieval, and source citations — works offline and online.
+- **1-Tap Hardware Benchmark & Auto-Tuner**: Open **Vault → Mini-Apps** and tap **`1-Tap Hardware Benchmark & Auto-Tune`** for recommended threads, GPU layers, and batch size.
+- **Saved Snippets & Storage Meter**: Save code blocks and replies in **Vault → Snippets** with one-tap Copy and Use in Chat.
 
-### Privacy & Security
-- **Zero Telemetry**: No analytics or crash-reporting SDKs. An in-app Privacy screen lists every outbound endpoint.
-- **Network Hardening**: Cleartext HTTP is disabled app-wide (`network_security_config.xml`). `fetch_url` validates DNS/IP addresses against SSRF ranges and caps responses at 3 MB.
-- **Encrypted Backups**: Opt-in AES-256-GCM conversation backups using `PBKDF2WithHmacSHA256` key derivation.
-
----
-
-## Building from Source
-
-### Device Requirements
-- **OS**: Android 9.0 (API 28) or newer
-- **Architecture**: `arm64-v8a`
-- **Memory**: 4 GB+ RAM for 1B local models; 6 GB+ recommended for 3B models (Keyless Cloud requires < 100 MB)
-
-### Build Machine Requirements
-- **JDK**: 17 (Eclipse Adoptium Temurin 17 recommended)
-- **Android SDK**: `compileSdk 35`
-- **Memory**: Minimum 2 GB Gradle heap when building with prebuilt native libraries:
-  ```bash
-  ./gradlew assembleDebug -Pomni.usePrebuilt=true
-  ```
+### 🧪 Studio, Arena & System Integration
+- **AI Studio Canvas**: Test system prompts, temperature, top-p, and max tokens with TTFT & throughput stats.
+- **Arena Duel**: Side-by-side blind model comparison with an AI Judge and persistent leaderboard.
+- **Ask OmniLLM System Action**: Highlight text in any Android app (or use the Share sheet) to Explain, Summarize, Translate, or Rewrite.
+- **Home Screen Widget & Quick Settings Tile**: 1-tap **Ask OmniLLM** and **Voice** shortcuts.
+- **In-App Updater & Analytics**: Check for signed releases, download/install APKs directly in-app, and track tokens/sec & local vs. cloud usage in **Settings → Changelog**.
 
 ---
 
-## License
+## 📦 Installation
 
-### Apache License, Version 2.0
-OmniLLM is licensed under the **Apache License, Version 2.0**. See [LICENSE](LICENSE) for the full text.
+1. Download the latest signed APK (`OmniLLM-v4.7.0-release-signed.apk`) from [GitHub Releases](https://github.com/chefnero2999/OmniLLM/releases/latest).
+2. Install directly on Android 9.0+ (signed with the official maintainer key `CN=chefnero2999` — existing users can upgrade without uninstalling).
 
-- **Permissions**: Commercial use, modification, distribution, patent use, and private use.
-- **Conditions**: Include the original copyright notice, license text, and state significant changes.
-- **Limitations**: Provided "as is" without warranty or liability; no trademark rights granted.
+---
 
-### Third-Party Attributions
-- **[llama.cpp](https://github.com/ggerganov/llama.cpp)** (MIT) — C/C++ LLM inference engine.
-- **Jetpack Compose & AndroidX** (Apache 2.0) — UI toolkit and Android architecture libraries.
-- **OkHttp** (Apache 2.0) — HTTP client and streaming transport.
-- **Kotlinx Serialization & Coroutines** (Apache 2.0) — JSON persistence and async runtime.
+## 🛠️ Building from Source
+
+```bash
+git clone https://github.com/chefnero2999/OmniLLM.git
+cd OmniLLM
+./gradlew testDebugUnitTest assembleRelease
+```
+
+> Requires **JDK 17** and Android SDK 35.
